@@ -217,6 +217,58 @@
   </div>
 
   <!-- ════════════════════════════════
+       DEMO SEQUENCE — LIVE GUIDE
+  ════════════════════════════════ -->
+  <div class="sec">
+    <div class="sec-h" style="color:var(--green);">Demo Sequence — Live Guide</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.5vw,24px);margin-bottom:clamp(12px,1.5vh,20px);">
+
+      <div style="background:rgba(0,200,150,.06);border:1px solid rgba(0,200,150,.25);border-radius:clamp(10px,1vw,16px);padding:clamp(14px,1.8vh,24px) clamp(14px,1.5vw,22px);">
+        <div style="font-size:clamp(9px,.8vw,12px);font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:2px;margin-bottom:clamp(8px,1vh,14px);">Recommended Order</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <div style="width:24px;height:24px;border-radius:50%;background:rgba(242,99,34,.2);border:1.5px solid rgba(242,99,34,.4);color:var(--orange);font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">1</div>
+            <div><div style="font-size:clamp(11px,1.1vw,16px);font-weight:800;">Slides 1–3</div><div style="font-size:clamp(10px,.9vw,14px);color:var(--muted);">Title + Hypotheses + Current State (~10 min). Set context, confirm the picture, get heads nodding. Move fast — the demo is the main event.</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <div style="width:24px;height:24px;border-radius:50%;background:rgba(242,99,34,.2);border:1.5px solid rgba(242,99,34,.4);color:var(--orange);font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">2</div>
+            <div><div style="font-size:clamp(11px,1.1vw,16px);font-weight:800;">Slide 7 (Demo Agenda)</div><div style="font-size:clamp(10px,.9vw,14px);color:var(--muted);">Show the four-demo roadmap. Get their buy-in on sequencing, then hand over to the product demo screen.</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <div style="width:24px;height:24px;border-radius:50%;background:rgba(0,200,150,.2);border:1.5px solid rgba(0,200,150,.4);color:var(--green);font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">▶</div>
+            <div><div style="font-size:clamp(11px,1.1vw,16px);font-weight:800;">Live Product Demo</div><div style="font-size:clamp(10px,.9vw,14px);color:var(--muted);">Demo 1: Search-Before-Create · Demo 2: M&amp;A Deduplication · Demo 3: Relationship Mapping · Demo 4: MuleSoft canonical model. Pause after each for reaction.</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <div style="width:24px;height:24px;border-radius:50%;background:rgba(242,99,34,.2);border:1.5px solid rgba(242,99,34,.4);color:var(--orange);font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">3</div>
+            <div><div style="font-size:clamp(11px,1.1vw,16px);font-weight:800;">Slides 4–6 (as needed)</div><div style="font-size:clamp(10px,.9vw,14px);color:var(--muted);">Architecture dependency, future state, and domain scope — use these to anchor any deeper questions that come up during the demo. Not required to hit them all.</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <div style="width:24px;height:24px;border-radius:50%;background:rgba(242,99,34,.2);border:1.5px solid rgba(242,99,34,.4);color:var(--orange);font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">4</div>
+            <div><div style="font-size:clamp(11px,1.1vw,16px);font-weight:800;">Slide 8 (Next Steps)</div><div style="font-size:clamp(10px,.9vw,14px);color:var(--muted);">Close with the "what resonated" question. Get a record count commitment before the session ends.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:clamp(10px,1.2vh,18px);">
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:clamp(10px,1vw,16px);padding:clamp(14px,1.8vh,24px) clamp(14px,1.5vw,22px);">
+          <div style="font-size:clamp(9px,.8vw,12px);font-weight:800;color:var(--orange);text-transform:uppercase;letter-spacing:2px;margin-bottom:clamp(8px,1vh,12px);">Demo Pause Points — Ask These Live</div>
+          <div style="font-size:clamp(11px,1vw,16px);color:var(--muted);line-height:1.7;">
+            <strong style="color:var(--text);">After Demo 1 (Search-Before-Create):</strong> "Does this entry point match where duplicates are actually entering your system today — or is there another upstream touchpoint we should be thinking about?"<br><br>
+            <strong style="color:var(--text);">After Demo 2 (M&amp;A Dedup):</strong> "Is this the shape of work your Data Services team is doing manually in Fabric right now? What did we get right — and what's different?"<br><br>
+            <strong style="color:var(--text);">After Demo 3 (Relationship Mapping):</strong> "Does this hierarchy match how you'd model a real S&amp;W client relationship? Is there a level of the hierarchy we're missing?"<br><br>
+            <strong style="color:var(--text);">After Demo 4 (MuleSoft):</strong> "Chris — does this canonical entity structure look like what your Process APIs need? What's the gap, if any?"
+          </div>
+        </div>
+        <div style="background:rgba(232,64,74,.07);border:1px solid rgba(232,64,74,.25);border-radius:clamp(10px,1vw,16px);padding:clamp(14px,1.8vh,24px) clamp(14px,1.5vw,22px);">
+          <div style="font-size:clamp(9px,.8vw,12px);font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">Non-Negotiable Before Session Ends</div>
+          <div style="font-size:clamp(11px,1vw,16px);color:var(--muted);line-height:1.7;">Get a name and date for record counts (D365 + Intapp + Iris Star). Jeff cannot generate a ROM without them. If no one in the room knows the numbers, identify who does and set a follow-up within 48 hours.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════
        KEY STAKEHOLDERS
   ════════════════════════════════ -->
   <div class="sec">
@@ -361,22 +413,23 @@
           <div class="note-block">
             <div class="note-lbl talk">Talking Track</div>
             <div class="note-body">
-              This slide is structured as a question, not a statement. Lead each hypothesis with "Based on what we heard from you..." and end with "Does that match what you're experiencing?" Every time a stakeholder confirms a hypothesis, they're essentially co-authoring the proposal.
+              This slide is now a demo preview, not a discovery exercise. Lead with: "Before we jump into the product, here are the six things we believe to be true — we'll be demoing against each of these. Correct us as we go." You're setting expectations and inviting course-correction, not soliciting discovery answers.
               <br><br>
-              Hypothesis 1 (MuleSoft canonical data model dependency) is Chris's exact words from June 26. Quote him back to the room when you reach it. It signals you were really listening rather than just presenting.
+              Hypothesis 1 (MuleSoft canonical data model dependency) is Chris's exact words — reference him directly. "We're going to show you the specific piece that unblocks that, so watch Demo 4 closely."
               <br><br>
-              Hypothesis 6 (Engagement mastering) is Carrie's contribution from May 18. Surface it as an emerging requirement rather than a solved one — it signals you pay attention across calls.
+              Move through this slide quickly — 2 minutes max. The goal is to get to Slide 7 (Demo Agenda) and the live product as fast as possible. If the room is nodding, keep moving.
             </div>
           </div>
           <div class="note-block">
-            <div class="note-lbl ask">Questions to Ask</div>
+            <div class="note-lbl ask">Reaction Prompts (Use Only If Triggered)</div>
             <div class="note-body">
+              Ask only if a hypothesis gets a visible reaction — raised eyebrow, head shake, or a stakeholder opens their mouth:
               <ul>
-                <li>Which of these six hypotheses is most accurate? Which is off?</li>
-                <li>Is there a seventh challenge we haven't named?</li>
-                <li>On Hypothesis 5 (AI board mandate) — is MDM already mentioned explicitly in that roadmap?</li>
-                <li>On Hypothesis 6 — is Engagement mastering active scoping today or exploratory?</li>
+                <li>"Did we get that right, or is the situation different?"</li>
+                <li>"Is there anything on this list that doesn't belong, or something we missed entirely?"</li>
+                <li>On Hypothesis 6 (Engagement mastering) — "We've scoped this as Phase 2. Is that the right sequencing, or is it more urgent?"</li>
               </ul>
+              Don't fish for confirmation on every hypothesis. If the room is nodding, keep moving.
             </div>
           </div>
         </div>
@@ -528,7 +581,7 @@
     <div class="slide-sec">
       <div class="slide-hdr" onclick="toggle(this)">
         <div class="slide-num">7</div>
-        <div class="slide-title">Capabilities Worth Exploring</div>
+        <div class="slide-title">Demo Walkthrough — What We're About to Show</div>
         <div class="slide-caret">▶</div>
       </div>
       <div class="slide-body">
@@ -536,18 +589,20 @@
           <div class="note-block">
             <div class="note-lbl talk">Talking Track</div>
             <div class="note-body">
-              Each capability card maps to a specific S&amp;W pain: Search-Before-Create → duplicate creation in D365; Automated Deduplication → M&amp;A intake; Address Doctor → DataWeave reference data; B2B Relationship Mapping → complex multi-entity hierarchy.
+              This slide is the handoff from presentation to live product. Walk each of the four demo cards in order — one sentence per card explaining the S&amp;W challenge it addresses. Then ask: "Does this sequencing work for you, or do you want to start somewhere different?" and switch to the product screen.
               <br><br>
-              Don't read the cards. Use them as visual anchors. Tell a brief story rooted in what they said for each. Speed signals confidence. Invite them to hover on the card that resonates most as a filter on where to spend demo time.
+              The cards show DEMO 1–4 badges and "Watch for:" prompts visible to the audience. Let those anchors do the work — the audience knows what to pay attention to during each demo segment, reducing the need for you to narrate everything.
+              <br><br>
+              Note: Demo 4 (MuleSoft Unblocking) is the most technically important but least visually dramatic. It's last because Search-Before-Create is the most immediately visceral — you want to win the room early and build toward the architectural close.
             </div>
           </div>
           <div class="note-block">
             <div class="note-lbl intel">Demo Priority Guidance</div>
             <div class="note-body">
-              <strong>Highest:</strong> Search-Before-Create live in D365 — most visceral demo, immediately understood.<br><br>
-              <strong>High:</strong> M&amp;A deduplication walkthrough — run simulated acquisition intake, show survivorship engine resolving conflicts in real time.<br><br>
-              <strong>Medium:</strong> B2B relationship hierarchy — show Organization → Contact → Private Client linked in one view.<br><br>
-              <strong>Lower:</strong> Address Doctor — powerful but less visually dramatic; works better as a side feature in the dedup demo.
+              <strong>Demo 1 — Search-Before-Create:</strong> Most visceral. The duplicate prevention moment is immediately understood by everyone in the room, technical or not. This wins early buy-in.<br><br>
+              <strong>Demo 2 — M&amp;A Deduplication:</strong> Most operationally resonant for Carrie and Daniel. Run a simulated intake and show survivorship rule configuration — this is what they're doing manually in Fabric today.<br><br>
+              <strong>Demo 3 — Relationship Mapping:</strong> Most architecturally compelling for Chris. Show the full Org → Contact → Private Client hierarchy in one view. This is also the visual that makes the Multidomain story concrete.<br><br>
+              <strong>Demo 4 — MuleSoft Canonical Model:</strong> Most strategically important for the close. After Chris sees the canonical entity schema that IDMC produces, the Process API unblocking narrative becomes undeniable. End here.
             </div>
           </div>
         </div>
@@ -569,11 +624,11 @@
           <div class="note-block">
             <div class="note-lbl talk">Talking Track</div>
             <div class="note-body">
-              End with the question on the slide: "What's the one thing you'd most want us to focus on in the technical demo?" This converts passive listening into active engagement — and tells us where to double down in demo prep.
+              The session's demo just happened, so the Next Steps slide is now a post-demo close, not a future-demo ask. Start with the slide's question: "Based on what you just saw — which capability would you most want to show your CIO, and is there anything you'd want us to demonstrate differently before that conversation?" Let the room answer before walking the four next steps.
               <br><br>
-              Before asking that, walk the four next steps as a proposed sequence: validate hypotheses today → record counts for ROM → 90-min technical demo → MuleSoft architecture session. Frame them as a logical flow, not a set of asks: "We think this is the fastest path to a decision that we'd both feel confident in."
+              Walk the steps as a logical flow: record counts first (unblocks commercial motion), then the MuleSoft architecture session (deepens the integration story), then the ROM for CIO socialization, then a targeted deep-dive on whatever resonated most today. Frame it as momentum: "We've already done the hard work of confirming fit — these are just the sequencing steps to convert that into a decision."
               <br><br>
-              Get a specific date or commitment on Next Step #2 (record counts) before leaving. Jeff needs this to proceed commercially. If no one knows the counts, identify who does and set a follow-up within the week.
+              Next Step 1 (record counts) is the non-negotiable. Get a specific name and date commitment before leaving. If the person who owns that data isn't in the room, ask: "Who should we follow up with, and can you make an intro today?"
             </div>
           </div>
           <div class="note-block">
@@ -589,9 +644,9 @@
           <div class="note-lbl ask">Hard Commitments to Get Before Leaving</div>
           <div class="note-body">
             <ul>
-              <li><strong>Record counts</strong> — Who owns this? When can they get them to Jeff? (Unblocks commercial motion)</li>
-              <li><strong>Demo date</strong> — 90-minute window, after 12pm BST / 6am CDT. Confirm attendees.</li>
-              <li><strong>MuleSoft session</strong> — Is Chris's architecture team the right people, or should we involve the third-party D365 implementation partner?</li>
+              <li><strong>Record counts</strong> — Name and date to get them to Jeff. If not in the room: "Who should we follow up with, and can you make an intro today?" (Unblocks commercial motion.)</li>
+              <li><strong>MuleSoft architecture session</strong> — Is Chris's architecture team the right people, or should the third-party D365 implementation partner also be included?</li>
+              <li><strong>Deep-dive interest</strong> — Which demo gets a follow-on? Get a specific capability name and a "yes" before the room disperses — don't let momentum dissipate into a vague "we'll follow up."</li>
             </ul>
           </div>
         </div>
