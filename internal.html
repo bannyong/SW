@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>S&W × Informatica MDM — Internal Speaker Notes</title>
+  <style>
+    :root {
+      --bg:     #04101A;
+      --panel:  #081828;
+      --card:   #0C2034;
+      --border: #183450;
+      --orange: #F26322;
+      --blue:   #2A9FD6;
+      --green:  #00C896;
+      --red:    #E8404A;
+      --purple: #8B5CF6;
+      --gold:   #F59E0B;
+      --text:   #FFFFFF;
+      --muted:  #8BA5BF;
+      --dim:    #4A6A85;
+      color-scheme: dark;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 3456px; height: 1994px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    .deck { position: relative; width: 3456px; height: 1994px; overflow: hidden; }
+    .slide {
+      position: absolute; inset: 0;
+      width: 3456px; height: 1994px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      transform: translateX(80px);
+      display: flex; flex-direction: column;
+    }
+    .slide.active  { opacity: 1; pointer-events: all; transform: translateX(0); }
+    .slide.prev    { opacity: 0; transform: translateX(-80px); }
+
+    .nav {
+      position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 44px; z-index: 9999;
+    }
+    .nav-btn {
+      width: 84px; height: 84px; border-radius: 50%;
+      border: 2px solid var(--border); background: rgba(8,24,40,0.92);
+      color: var(--muted); font-size: 34px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; backdrop-filter: blur(6px);
+    }
+    .nav-btn:hover { border-color: var(--orange); color: var(--orange); }
+    .dots { display: flex; gap: 18px; align-items: center; }
+    .dot { width: 14px; height: 14px; border-radius: 7px; background: var(--dim); cursor: pointer; transition: all .35s; }
+    .dot.on { background: var(--orange); width: 44px; }
+
+    /* ── Internal badge strip ── */
+    .int-badge {
+      background: rgba(245,158,11,.12); border-bottom: 2px solid rgba(245,158,11,.35);
+      padding: 16px 100px; display: flex; align-items: center; gap: 20px; flex-shrink: 0;
+    }
+    .int-badge .lbl {
+      font-size: 22px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 3px;
+    }
+    .int-badge .note { font-size: 20px; color: var(--muted); }
+
+    /* ── Header strip ── */
+    .hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 36px 100px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .logo-sw   { font-size: 28px; font-weight: 700; color: var(--muted); letter-spacing: 3px; }
+    .logo-sep  { width: 1px; height: 34px; background: var(--border); margin: 0 28px; }
+    .logo-infa { font-size: 26px; font-weight: 900; color: var(--orange); letter-spacing: 1px; }
+    .hdr-tag   { font-size: 22px; color: var(--dim); text-transform: uppercase; letter-spacing: 2px; }
+
+    /* ── Body ── */
+    .body  { flex: 1; display: flex; flex-direction: column; padding: 56px 100px; overflow: hidden; }
+    .col2  { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; flex: 1; }
+    .col3  { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 48px; }
+
+    .stitle { font-size: 64px; font-weight: 900; line-height: 1.05; margin-bottom: 16px; }
+    .ssub   { font-size: 30px; color: var(--muted); line-height: 1.4; margin-bottom: 48px; }
+
+    /* ── Speaker notes panel ── */
+    .notes-panel {
+      background: rgba(245,158,11,.06);
+      border: 1px solid rgba(245,158,11,.25);
+      border-radius: 16px;
+      padding: 36px 44px;
+    }
+    .notes-title {
+      font-size: 22px; font-weight: 800; color: var(--gold);
+      text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .notes-body { font-size: 24px; color: var(--muted); line-height: 1.7; }
+
+    /* ── Discovery quote ── */
+    .quote {
+      background: rgba(42,159,214,.07);
+      border-left: 4px solid var(--blue);
+      border-radius: 0 12px 12px 0;
+      padding: 28px 36px;
+      margin-bottom: 20px;
+    }
+    .quote-text  { font-size: 26px; font-style: italic; color: var(--text); line-height: 1.6; margin-bottom: 10px; }
+    .quote-attr  { font-size: 21px; color: var(--blue); font-weight: 700; }
+
+    /* ── Challenge detail ── */
+    .chal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 40px;
+      margin-bottom: 20px;
+    }
+    .chal-t { font-size: 28px; font-weight: 800; margin-bottom: 12px; }
+    .chal-d { font-size: 24px; color: var(--muted); line-height: 1.6; }
+
+    /* ── Win row / Pain row ── */
+    .pain-row {
+      display: flex; align-items: flex-start; gap: 20px;
+      padding: 28px 36px;
+      background: rgba(232,64,74,.07); border-left: 4px solid var(--red);
+      border-radius: 0 10px 10px 0; margin-bottom: 18px;
+    }
+    .win-row {
+      display: flex; align-items: flex-start; gap: 20px;
+      padding: 28px 36px;
+      background: rgba(0,200,150,.07); border-left: 4px solid var(--green);
+      border-radius: 0 10px 10px 0; margin-bottom: 18px;
+    }
+    .pain-row p, .win-row p { font-size: 25px; line-height: 1.55; }
+    .pain-row .d { width:11px; height:11px; background:var(--red);   border-radius:50%; margin-top:9px; flex-shrink:0; }
+    .win-row  .d { width:11px; height:11px; background:var(--green); border-radius:50%; margin-top:9px; flex-shrink:0; }
+
+    /* ── Tags ── */
+    .t-ora { display:inline-flex;align-items:center;padding:8px 20px;border-radius:7px;font-size:21px;font-weight:700;background:rgba(242,99,34,.15);color:var(--orange);border:1px solid rgba(242,99,34,.35); }
+    .t-red { display:inline-flex;align-items:center;padding:8px 20px;border-radius:7px;font-size:21px;font-weight:700;background:rgba(232,64,74,.15);color:var(--red);   border:1px solid rgba(232,64,74,.35); }
+    .t-grn { display:inline-flex;align-items:center;padding:8px 20px;border-radius:7px;font-size:21px;font-weight:700;background:rgba(0,200,150,.15); color:var(--green); border:1px solid rgba(0,200,150,.35); }
+    .t-blu { display:inline-flex;align-items:center;padding:8px 20px;border-radius:7px;font-size:21px;font-weight:700;background:rgba(42,159,214,.15);color:var(--blue);  border:1px solid rgba(42,159,214,.35); }
+
+    /* ── Persona card ── */
+    .persona {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 32px 36px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .persona-name { font-size: 26px; font-weight: 800; }
+    .persona-role { font-size: 21px; color: var(--blue); font-weight: 600; }
+    .persona-note { font-size: 21px; color: var(--muted); line-height: 1.5; }
+
+    /* ── Accent ── */
+    .c-ora { color: var(--orange); }
+    .c-red { color: var(--red); }
+    .c-grn { color: var(--green); }
+    .c-blu { color: var(--blue); }
+    .c-gld { color: var(--gold); }
+    .c-mut { color: var(--muted); }
+
+    /* Phase badges */
+    .ph1 { background:rgba(242,99,34,.2);color:var(--orange);border:1px solid rgba(242,99,34,.4);padding:7px 18px;border-radius:6px;font-size:20px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase; }
+    .ph2 { background:rgba(42,159,214,.2);color:var(--blue);  border:1px solid rgba(42,159,214,.4);padding:7px 18px;border-radius:6px;font-size:20px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase; }
+
+    /* Company overview */
+    .overview-box {
+      background: rgba(242,99,34,.07);
+      border: 2px solid rgba(242,99,34,.3);
+      border-radius: 20px;
+      padding: 48px 56px;
+    }
+
+    /* Scroll for slides that overflow */
+    .scrollable { overflow-y: auto; flex: 1; }
+    .scrollable::-webkit-scrollbar { width: 8px; }
+    .scrollable::-webkit-scrollbar-track { background: transparent; }
+    .scrollable::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  </style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 1 — COMPANY OVERVIEW + TEAM CONTEXT
+  ══════════════════════════════════════════════════ -->
+  <div class="slide active" id="s1">
+    <div class="int-badge">
+      <span class="lbl">🔒 Internal Use Only</span>
+      <span class="note">Speaker notes · Discovery context · Do not share with customer</span>
+    </div>
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">Account Overview · Internal Notes</span>
+    </div>
+    <div class="body">
+      <div class="stitle" style="margin-bottom:32px;">S&amp;W Account Brief — <span class="c-ora">Internal Context</span></div>
+      <div class="col2" style="flex:1;gap:64px;align-items:start;">
+
+        <!-- Left: Company overview + team -->
+        <div style="display:flex;flex-direction:column;gap:32px;">
+          <div class="overview-box">
+            <div style="font-size:28px;font-weight:800;color:var(--orange);margin-bottom:20px;text-transform:uppercase;letter-spacing:2px;">Company Overview (~100 words)</div>
+            <div style="font-size:26px;line-height:1.75;color:var(--text);">
+              Smith &amp; Williamson (S&amp;W) is a UK-based professional services firm with approximately 140–150 years of operating history, specializing in accounting, audit, bookkeeping, insolvency, and private client tax. Following a demerger from a joint investment banking partnership (Elyn Partners) roughly one year ago, S&amp;W now operates independently under a private equity and investor board structure. The firm grows aggressively through continuous mergers and acquisitions, absorbing boutique regional accounting and tax practices. Each acquisition introduces multiple siloed software applications into the estate. S&amp;W's current strategic mandate is to modernize its data infrastructure, automate business processes, reduce operational cost, and establish an AI-ready foundation to meet investor board expectations.
+            </div>
+          </div>
+
+          <div style="font-size:28px;font-weight:800;color:var(--muted);margin-bottom:8px;">Account Team</div>
+          <div class="col2" style="gap:24px;">
+            <div class="persona">
+              <div class="persona-name">Jeff Bertrand</div>
+              <div class="persona-role">Informatica MDM Specialist / AE</div>
+              <div class="persona-note">9 yrs INFA, 20+ yrs industry. Lead on MDM pitch and commercials.</div>
+            </div>
+            <div class="persona">
+              <div class="persona-name">Matt Lutostanski</div>
+              <div class="persona-role">Informatica Solution Engineer</div>
+              <div class="persona-note">10 yrs INFA. Generalist: DI, DQ, Governance, MDM. SE for demos.</div>
+            </div>
+            <div class="persona">
+              <div class="persona-name">Linda Kressin</div>
+              <div class="persona-role">SFDC / MuleSoft AE — Data Foundations</div>
+              <div class="persona-note">6.5 yrs Salesforce/MuleSoft. Primary AE relationship on account.</div>
+            </div>
+            <div class="persona">
+              <div class="persona-name">Mary Grace Davis</div>
+              <div class="persona-role">SFDC Data Foundations Value Manager</div>
+              <div class="persona-note">Post-sale enablement; coordinating MuleSoft architecture reviews.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Customer stakeholders -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div style="font-size:28px;font-weight:800;color:var(--muted);margin-bottom:8px;">Customer Stakeholders — Who to Know</div>
+
+          <div class="persona" style="border-left:3px solid var(--orange);">
+            <div class="persona-name">Chris Wright</div>
+            <div class="persona-role">Lead, API Management &amp; Business Process Automation — <span style="color:var(--orange);">Primary Champion</span></div>
+            <div class="persona-note">Kicked off MuleSoft MQ procurement. Driving MDM urgency because he cannot build Process APIs without canonical data models. Your most technically engaged stakeholder. He reviewed the Gartner MQ and acknowledged Informatica as the leader.</div>
+          </div>
+
+          <div class="persona" style="border-left:3px solid var(--blue);">
+            <div class="persona-name">Carrie Hopkins-Day</div>
+            <div class="persona-role">Lead, Data Services Team — <span style="color:var(--blue);">Strategic Ally</span></div>
+            <div class="persona-note">Leading the centralized core data platform strategy and the newly formed Data Governance committee. Endorsed MDM as essential for data trust. Confirmed immediate focus is mastering Client data, with emerging Engagement-level requirements. Has executive credibility.</div>
+          </div>
+
+          <div class="persona">
+            <div class="persona-name">Kevin Wood</div>
+            <div class="persona-role">Integration Architect</div>
+            <div class="persona-note">Leading MuleSoft design and event queuing. Raised long-running onboarding process concerns (days to weeks from prospect to client). Aligned on MuleSoft MQ for resilience. Deep technical engagement, ask him about specific API tier architecture.</div>
+          </div>
+
+          <div class="persona">
+            <div class="persona-name">Daniel Pepermans</div>
+            <div class="persona-role">Data Engineer</div>
+            <div class="persona-note">Explored building a "tactical MDM or bridge" internally in Fabric — technical leadership rejected it as non-scalable. Daniel is now evaluating enterprise MDM options. He's a potential skeptic; reinforce that a custom build cannot solve canonical modeling or M&amp;A scale.</div>
+          </div>
+
+          <div class="persona" style="border-left:3px solid var(--red);">
+            <div class="persona-name">CIO (name unknown)</div>
+            <div class="persona-role">Economic Buyer — ROM Approval Required</div>
+            <div class="persona-note">Requires a rough order of magnitude commercial ballpark before approving MDM budget. Jeff Bertrand needs total unconsolidated record counts from Chris Wright before he can generate the ROM. This is the current gate.</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 2 — CURRENT STATE SPEAKER NOTES
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s2">
+    <div class="int-badge">
+      <span class="lbl">🔒 Internal</span>
+      <span class="note">Slide 2 — Current State Speaker Notes &amp; Discovery Detail</span>
+    </div>
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">Current State — Internal Detail</span>
+    </div>
+    <div class="body">
+      <div class="stitle" style="margin-bottom:24px;">Current State — <span class="c-red">What They Told Us</span></div>
+      <div class="col2" style="flex:1;gap:64px;align-items:start;">
+
+        <!-- Left: Discovery quotes + details -->
+        <div class="scrollable" style="padding-right:20px;">
+          <div style="font-size:28px;font-weight:800;color:var(--blue);margin-bottom:20px;">Discovery Quotes — June 26, 2026 Call</div>
+
+          <div class="quote">
+            <div class="quote-text">"While building Process-level APIs in MuleSoft, we realized we cannot create reusable canonical data models without an MDM establishing standard data structures, address rules, and unique identifiers. MDM is officially the critical path blocker."</div>
+            <div class="quote-attr">— Chris Wright, Lead API Management &amp; BPA (June 26 Discovery Call)</div>
+          </div>
+
+          <div class="quote">
+            <div class="quote-text">"Client onboarding is completely manual. Teams re-key customer data from D365 CRM into Intapp, and then via email notification into Iris Star PMS. This manual entry creates rampant duplicate records and formatting discrepancies — like 'Tony Smith' vs. 'Anthony Smith'."</div>
+            <div class="quote-attr">— Meeting Notes Summary, June 26 Discovery Call</div>
+          </div>
+
+          <div class="quote">
+            <div class="quote-text">"S&amp;W split from its joint investment bank partnership over a year ago and is reinvesting in enterprise technology under a new investor board. Their overarching goal is AI readiness and process automation."</div>
+            <div class="quote-attr">— Strategic Context, June 26 Discovery Call Notes</div>
+          </div>
+
+          <div class="quote">
+            <div class="quote-text">"S&amp;W acquires boutique firms regularly. Each firm brings ~7 siloed applications. Rather than a clean 'line in the sand,' S&amp;W faces continuous data proliferation, requiring an automated MDM deduplication engine."</div>
+            <div class="quote-attr">— M&amp;A Complexity Note, June 26 Discovery Call</div>
+          </div>
+
+          <div style="font-size:28px;font-weight:800;color:var(--blue);margin-top:32px;margin-bottom:20px;">Discovery Quotes — May 18, 2026 Call</div>
+
+          <div class="quote">
+            <div class="quote-text">"Carrie Hopkins-Day confirmed the immediate focus is mastering Client data across Dynamics 365 CRM and Iris Star PMS. However, she revealed an emerging requirement to master lower-granularity Engagement-level data — tracking tax return projects, indirect tax/VAT returns, and billing revenue across systems."</div>
+            <div class="quote-attr">— Carrie Hopkins-Day, Lead Data Services Team (May 18 MDM Review Call)</div>
+          </div>
+
+          <div class="quote">
+            <div class="quote-text">"Kevin Wood raised architectural concerns regarding long-running onboarding processes — prospect to vetted client taking days/weeks — and the need for robust fallback/rollback strategies."</div>
+            <div class="quote-attr">— Kevin Wood, Integration Architect (May 18 MDM Review Call)</div>
+          </div>
+
+          <div class="quote">
+            <div class="quote-text">"Chris Wright noted an ongoing internal API risk review prompted by industry data breaches in professional services. S&amp;W is utilizing MuleSoft API gateway policies — rate limiting and PII filtering — to protect backend legacy systems from crashing during integration."</div>
+            <div class="quote-attr">— Chris Wright (May 18 MDM Review Call)</div>
+          </div>
+        </div>
+
+        <!-- Right: Pain detail + how to present -->
+        <div style="display:flex;flex-direction:column;gap:24px;">
+          <div class="notes-panel">
+            <div class="notes-title">🎤 How to Present This Slide</div>
+            <div class="notes-body">
+              Open with validation: <em>"We heard a consistent theme across both calls — the MuleSoft timeline surfaced an architectural dependency that moved MDM from 'later this year' to 'right now.'"</em><br><br>
+              Let Chris Wright speak to the canonical data model blocker in his own words — he's already articulated it well and will appreciate not being talked over. Your job is to reflect his pain point back accurately.<br><br>
+              When walking the architecture diagram, pause at the manual email arrow between D365 → Intapp → Iris Star. Let the diagram do the work. Don't rush past it — the visual of a 3-step re-key process with email as the orchestration layer tends to land without much narration.
+            </div>
+          </div>
+
+          <div class="notes-panel">
+            <div class="notes-title">🧠 Critical Context: The Tactical Bridge Risk</div>
+            <div class="notes-body">
+              Daniel Pepermans explored building an MDM "tactical bridge" inside Microsoft Fabric. Technical leadership rejected it. However, Daniel may still be calculating whether a custom build is faster to stand up than a licensed platform.<br><br>
+              Be ready to address this: <em>"Fabric is excellent as a data warehouse and reporting layer — it's not designed to perform entity resolution, survivorship, or canonical data modeling at the operational process layer. The team already validated this internally."</em><br><br>
+              Anypoint DataGraph is positioned as a valid tactical bridge for <em>querying</em> federated data until MDM is deployed — but it does not store data at rest, resolve duplicates, or define canonical models.
+            </div>
+          </div>
+
+          <div class="notes-panel">
+            <div class="notes-title">💰 Budget Sensitivity</div>
+            <div class="notes-body">
+              Chris Wright and Carrie Hopkins-Day face executive pressure to demonstrate ROI on recent MuleSoft capex before procuring new platforms. Frame MDM not as an additional cost, but as the layer that makes MuleSoft's investment pay off.<br><br>
+              <strong>The Azure Marketplace angle is powerful here:</strong> S&W can fund MDM procurement by burning down existing, committed Microsoft Azure spend. This reframes the conversation from "new budget approval" to "optimizing committed spend."
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 3 — CRITICAL PATH SPEAKER NOTES
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s3">
+    <div class="int-badge">
+      <span class="lbl">🔒 Internal</span>
+      <span class="note">Slide 3 — MDM as Critical Path — Speaker Notes</span>
+    </div>
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">MDM as Critical Path — Internal Detail</span>
+    </div>
+    <div class="body">
+      <div class="stitle" style="margin-bottom:24px;">The <span class="c-ora">MuleSoft Unblock</span> — Full Context</div>
+      <div class="col2" style="flex:1;gap:64px;align-items:start;">
+
+        <div style="display:flex;flex-direction:column;gap:28px;">
+
+          <div class="chal">
+            <div class="chal-t c-red">The Exact Blocker (Chris Wright's Words)</div>
+            <div class="chal-d">When S&amp;W took over integration development from an underperforming external SI and began building Process-level APIs in MuleSoft, the team discovered they cannot define reusable canonical data models at the process API layer without MDM. The dependency chain is:<br><br>
+              <strong>Source systems (D365, Intapp, Iris Star)</strong> → all have different schemas, naming conventions, and identifiers for the same client entity<br><br>
+              <strong>MuleSoft Process APIs</strong> → need a canonical (standardized) data model to know which fields map to which systems, and which record is the authoritative version<br><br>
+              <strong>Without MDM</strong> → there is no canonical model → Process APIs cannot be built reliably → integrations are point-to-point tactical workarounds, not enterprise-grade<br><br>
+              <strong>With MDM</strong> → the canonical data model is defined in the MDM hub → MuleSoft can reference Golden Record IDs → Process APIs are reusable, enterprise-grade, and reconfigurable
+            </div>
+          </div>
+
+          <div class="chal">
+            <div class="chal-t c-blu">What "Long-Running Process" Means Here</div>
+            <div class="chal-d">Kevin Wood flagged this: a client onboarding from initial sales opportunity to a vetted, active billable engagement takes <strong>several days to several weeks</strong>. During this period, data events must be queued and replayed if any downstream system is unavailable (e.g., Intapp goes down during KYC review). This is precisely what MuleSoft MQ handles — but the event queue still needs canonical data structures to route correctly. MDM provides those structures.</div>
+          </div>
+
+          <div class="notes-panel">
+            <div class="notes-title">🎤 Speaker Guidance</div>
+            <div class="notes-body">
+              This slide tends to be the one technical stakeholders sit up for. Chris Wright will likely nod — he already knows this. Kevin Wood may ask about the DataWeave transformation mapping.<br><br>
+              Good response for Kevin: <em>"MDM defines the Golden Record structure. DataWeave transformations in MuleSoft map source data into and out of that canonical structure. The canonical model is the contract between MDM and MuleSoft — once it's defined, every new source system just needs a new DataWeave mapping, not a new integration architecture."</em><br><br>
+              The diagram showing "BLOCKED" → MDM → "UNBLOCKED" is intentionally simple. Resist the urge to over-explain it. Let the visual do the work.
+            </div>
+          </div>
+
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:28px;">
+
+          <div class="chal">
+            <div class="chal-t c-grn">The Reconfigurability Mandate</div>
+            <div class="chal-d">S&amp;W is currently building tactical point-to-point integrations between D365 and two enterprise platforms under tight executive delivery timelines (a third-party consultancy is implementing D365). The firm has mandated these integrations be built "reconfigurably" — meaning MuleSoft must be able to absorb them later.<br><br>
+              Without MDM: these point-to-point integrations become technical debt as MuleSoft tries to absorb them without canonical models<br><br>
+              With MDM: MuleSoft absorbs them cleanly because the canonical model is already defined — each tactical integration becomes a System API behind the MuleSoft API tier
+            </div>
+          </div>
+
+          <div class="chal">
+            <div class="chal-t c-pur">AI Readiness — The Board Mandate</div>
+            <div class="chal-d">S&amp;W's investor board has stood up an AI task force to rapidly evaluate and deploy generative AI platforms and AI agents into business workflows. Technical leadership — Chris Wright and Carrie Hopkins-Day — recognize that <strong>clean, governed foundational data is a non-negotiable prerequisite</strong> to prevent:<br><br>
+              • Un-rate-limited, un-filtered PII leaking into LLM frontends<br>
+              • Generative hallucinations caused by duplicate or conflicting input records<br>
+              • AI agent errors cascading through integrated systems due to bad canonical identifiers<br><br>
+              MuleSoft's API Gateway provides rate limiting and PII filtering at the API layer. Informatica MDM provides the clean, de-duplicated, governed data layer beneath it.
+            </div>
+          </div>
+
+          <div class="notes-panel">
+            <div class="notes-title">🎤 Objection Handling — "Can't MuleSoft Just Do This?"</div>
+            <div class="notes-body">
+              This came up explicitly on the May 18 call. Linda Kressin answered it clearly: <em>"MuleSoft excels at DataWeave transformations and event-driven distribution. It does not store data at rest or perform complex multi-system entity survivorship and deduplication. A dedicated MDM hub like Informatica is required for those functions."</em><br><br>
+              Reinforce: MuleSoft is the pipes. Informatica is the filtration plant. You need both — the pipes need clean water to carry.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 4 — ARCHITECTURE SPEAKER NOTES
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s4">
+    <div class="int-badge">
+      <span class="lbl">🔒 Internal</span>
+      <span class="note">Slide 4 — Future State Architecture — Speaker Notes</span>
+    </div>
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">Future State Architecture — Internal Detail</span>
+    </div>
+    <div class="body">
+      <div class="stitle" style="margin-bottom:24px;">"Better Together" — <span class="c-ora">Architecture Detail</span></div>
+      <div class="col2" style="flex:1;gap:64px;align-items:start;">
+
+        <div style="display:flex;flex-direction:column;gap:24px;" class="scrollable">
+
+          <div class="notes-panel">
+            <div class="notes-title">🎤 Framing Language That Resonated</div>
+            <div class="notes-body">
+              The "water filtration plant + pipes and wiring" framing was introduced on the May 18 call and explicitly accepted by the S&amp;W team. Use it. Don't invent a new metaphor.<br><br>
+              <strong>Informatica IDMC</strong> = "the water filtration plant" — takes in dirty water from all sources, filters, cleanses, and outputs clean, trusted data<br><br>
+              <strong>MuleSoft</strong> = "the pipes and wiring" — distributes the clean water throughout the house (across System, Process, and Experience API tiers)<br><br>
+              The Salesforce acquisition of Informatica was specifically to provide the centralized data ingestion, ETL, DQ, and MDM hub layer that MuleSoft lacks natively. This is not a partnership — it's an integrated platform strategy.
+            </div>
+          </div>
+
+          <div class="chal">
+            <div class="chal-t">Informatica IDMC — What Each Layer Does</div>
+            <div class="chal-d">
+              <strong>Multidomain MDM Hub:</strong> Ingests records from all source systems, applies survivorship rules, resolves entity conflicts, and produces a single Golden Record for each mastered entity (Client, Contact, Engagement). Assigns a canonical Golden Record ID.<br><br>
+              <strong>Data Integration (DI):</strong> Handles ingestion, transformation, and loading from all source systems into the MDM hub. Pre-built connectors for D365, Intapp, and Fabric/Azure.<br><br>
+              <strong>Data Quality (DQ):</strong> Profiles incoming data quality, applies cleansing rules, standardizes formats, and enriches records before mastering.<br><br>
+              <strong>Search-Before-Create:</strong> API embedded in D365 CRM that queries the MDM hub in real time as users type — surfaces existing matches before a new record is created.<br><br>
+              <strong>Address Doctor:</strong> Address Verification Enterprise — validates and standardizes global postal addresses, phone numbers, and email addresses on the fly.
+            </div>
+          </div>
+
+          <div class="chal">
+            <div class="chal-t c-blu">MuleSoft Layer — What Each Tier Does</div>
+            <div class="chal-d">
+              <strong>System API Layer:</strong> Abstraction layer for each individual source system (D365, Intapp, Iris Star). Insulates the Process layer from upstream API changes.<br><br>
+              <strong>Process API Layer:</strong> Business logic layer — orchestrates data across multiple System APIs. This is the layer Chris Wright is blocked from building without canonical data models.<br><br>
+              <strong>Experience API Layer:</strong> Delivers composed data payloads to downstream consumers (UIs, AI agents, reporting tools, line-of-business apps).<br><br>
+              <strong>MuleSoft MQ:</strong> Event-driven message queuing — handles long-running onboarding processes, allows queue replay for resilience. CFO sign-off on MQ procurement was expected the Monday after the June 26 call.<br><br>
+              <strong>Anypoint DataGraph:</strong> Tactical bridge — federated query across disparate systems without at-rest storage. Intermediate solution until full MDM deployment.
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:24px;">
+
+          <div class="chal">
+            <div class="chal-t c-grn">Azure / Fabric Integration</div>
+            <div class="chal-d">
+              S&amp;W is building out their data warehouse on Microsoft Fabric (replacing legacy SQL Server and SSIS infrastructure). Informatica IDMC natively integrates with Azure/Fabric — Matt Lutostanski highlighted this on the May 18 call.<br><br>
+              Key point: Informatica can be procured directly through the Azure Marketplace, allowing S&amp;W to apply existing Microsoft committed cloud spend toward the MDM license. This eliminates a separate procurement cycle and reduces friction for CIO budget approval.
+            </div>
+          </div>
+
+          <div class="chal">
+            <div class="chal-t c-pur">Phase 1 Integration Scope</div>
+            <div class="chal-d">
+              The agreed Phase 1 scope from the discovery calls is three enterprise core platforms:<br><br>
+              • <strong>Dynamics 365 CRM</strong> — D365 is being implemented by a third-party consultancy on tight executive timelines. MDM must align with this timeline. Search-Before-Create embedded in D365 is a high-visibility quick win.<br><br>
+              • <strong>Intapp</strong> — KYC/legal vetting platform. Client data flows into Intapp today via manual email from D365. MDM enables automated, event-driven propagation via MuleSoft MQ.<br><br>
+              • <strong>Iris Star PMS</strong> — Practice Management System where billable engagements are created. Currently the final destination of a manual re-key chain. MDM enables automated engagement creation triggered by MuleSoft Process API events.
+            </div>
+          </div>
+
+          <div class="notes-panel">
+            <div class="notes-title">🎤 Technical Questions to Anticipate</div>
+            <div class="notes-body">
+              <strong>Kevin Wood:</strong> "What does the DataWeave mapping look like between MDM Golden Record fields and the Intapp/Iris Star schemas?" — Answer: MDM provides the canonical schema; DataWeave transformations are built at the System API layer for each system. The Process API layer uses the canonical schema throughout.<br><br>
+              <strong>Daniel Pepermans:</strong> "How does MDM interact with Fabric?" — Answer: Informatica IDMC has native Azure Fabric connectors. Fabric remains the data warehouse/reporting layer; MDM is the operational mastering hub. They complement rather than compete.<br><br>
+              <strong>Chris Sharples:</strong> "Where does the Golden Record physically live?" — Answer: In the Informatica IDMC MDM Hub, hosted on Azure (S&W's cloud of choice). Writeback to source systems (D365, Intapp, Iris Star) happens via MuleSoft event propagation.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 5 — MULTI-DOMAIN SPEAKER NOTES
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s5">
+    <div class="int-badge">
+      <span class="lbl">🔒 Internal</span>
+      <span class="note">Slide 5 — Multidomain MDM — Speaker Notes &amp; Discovery Context</span>
+    </div>
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">Multidomain MDM — Internal Detail</span>
+    </div>
+    <div class="body">
+      <div class="stitle" style="margin-bottom:24px;">Multidomain MDM — <span class="c-ora">What They Told Us, What It Means</span></div>
+      <div class="col2" style="flex:1;gap:64px;align-items:start;">
+
+        <div style="display:flex;flex-direction:column;gap:24px;" class="scrollable">
+
+          <div class="quote">
+            <div class="quote-text">"Carrie Hopkins-Day confirmed the immediate focus is mastering Client data across Dynamics 365 CRM and Iris Star PMS. However, she revealed an emerging requirement to master lower-granularity Engagement-level data — e.g., tracking tax return projects, indirect tax/VAT returns, and billing revenue across systems."</div>
+            <div class="quote-attr">— May 18 MDM Review Call Notes</div>
+          </div>
+
+          <div class="chal">
+            <div class="chal-t">Domain 1: B2B Client / Organization Master (HIGH — Phase 1)</div>
+            <div class="chal-d">
+              This is the anchor domain. A "Client" at S&amp;W is typically a corporate entity — a limited company, a partnership, or an acquired firm. Each corporate client record currently exists in D365, Intapp, and Iris Star as separate, often conflicting records with different formatting conventions.<br><br>
+              The MDM hub creates a single Golden Record for each organization, with a canonical Golden Record ID referenced by all three systems. MuleSoft Process APIs use this ID to orchestrate all downstream operations without ambiguity.
+            </div>
+          </div>
+
+          <div class="chal">
+            <div class="chal-t">Domain 2: Contact / People Master (HIGH — Phase 1)</div>
+            <div class="chal-d">
+              Corporate clients have multiple associated individuals: billing contacts, corporate executives, and in many cases the same executive maintains a personal private client tax relationship with S&amp;W. This creates a complex web where the same person appears in multiple roles across the same enterprise.<br><br>
+              The People Master links individuals to their corporate organizations, their billing roles, and their personal private client engagements — enabling accurate billing, relationship management, and AI-assisted service delivery.
+            </div>
+          </div>
+
+          <div class="chal">
+            <div class="chal-t c-blu">Domain 3: Engagement Master (MEDIUM — Phase 2)</div>
+            <div class="chal-d">
+              Carrie Hopkins-Day surfaced this as an "emerging requirement" — it was not in the original scope but came out in the May 18 call. An Engagement is a specific billable service (e.g., a personal tax return, an indirect tax/VAT filing, an audit project). These are created in Iris Star PMS and then pushed or recreated in standalone tax, VAT, and audit software.<br><br>
+              Without Engagement mastering, billing accuracy is compromised when the same engagement record exists in multiple systems with different identifiers. This is particularly acute for private client tax, where a single individual may have multiple concurrent engagements across different service lines.
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:24px;">
+
+          <div class="chal">
+            <div class="chal-t c-ora">The B2B Relationship Complexity — S&amp;W Specifics</div>
+            <div class="chal-d">
+              The dossier articulates this clearly: <em>"A single corporate client might involve an organization record, a limited company, corporate executives who act as billing contacts, and individual partners who rely on S&amp;W for personal private client tax returns."</em><br><br>
+              This is a true multi-entity hierarchy that most MDM solutions struggle to visualize cleanly. Informatica's native B2B Relationship Mapping capability is a direct answer — it natively maps and visualizes these hierarchies within a single unified data model.<br><br>
+              The relationship hierarchy (Organization → Billing Contact → Private Tax Client → Engagement) is S&amp;W's actual operational reality. Present this diagram and ask: "Does this accurately reflect the kind of client relationships you're managing?" They will say yes.
+            </div>
+          </div>
+
+          <div class="chal">
+            <div class="chal-t">The M&amp;A Dimensionfinder</div>
+            <div class="chal-d">
+              Every domain listed above gets <em>more complex with each acquisition</em>. A newly acquired boutique accounting firm brings:<br><br>
+              • New Organization records (possibly for the same companies S&amp;W already serves)<br>
+              • New Contact records for overlapping individuals<br>
+              • Engagement records in completely different formats and systems<br>
+              • Reference data with different country codes, address conventions, and industry categorizations<br><br>
+              Without MDM, each acquisition adds to the pile. With MDM, each acquisition is an automated intake through the same deduplication and mastering engine — regardless of source format.
+            </div>
+          </div>
+
+          <div class="notes-panel">
+            <div class="notes-title">🎤 Multidomain vs. Single-Domain Pitch</div>
+            <div class="notes-body">
+              S&amp;W is already thinking in multiple domains (Client, Contact, Engagement) even if they don't use that language. When presenting, use their language first:<br><br>
+              <em>"You're not just trying to master your clients — you need your clients, their contacts, and their billable engagements to all resolve to a single source of truth. That's a multi-domain problem, and it's precisely what Informatica's Multidomain MDM is built for."</em><br><br>
+              Multi-domain MDM generates a substantially stronger commercial case than single-domain — every domain added compounds the ROI.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 6 — KEY CAPABILITIES NOTES
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s6">
+    <div class="int-badge">
+      <span class="lbl">🔒 Internal</span>
+      <span class="note">Slide 6 — Key Capabilities — Demo Guidance &amp; Technical Notes</span>
+    </div>
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">Key Capabilities — Internal Demo Notes</span>
+    </div>
+    <div class="body">
+      <div class="stitle" style="margin-bottom:24px;">Key Capabilities — <span class="c-ora">Demo Structure &amp; Technical Context</span></div>
+      <div class="col2" style="flex:1;gap:64px;align-items:start;">
+
+        <div style="display:flex;flex-direction:column;gap:24px;" class="scrollable">
+
+          <div class="chal">
+            <div class="chal-t c-ora">Capability 1: Search-Before-Create</div>
+            <div class="chal-d">
+              <strong>Technical context:</strong> Search-Before-Create is an embedded API call from D365 CRM into the Informatica MDM hub. As a user types a client name in the "New Contact" or "New Account" field, the MDM hub is queried in real time and returns fuzzy-matched candidates from the Golden Record store.<br><br>
+              <strong>S&amp;W relevance:</strong> "Tony Smith" vs. "Anthony Smith" was explicitly cited by the discovery team as a live pain point. The demo should simulate this exact scenario — type "Tony" and show "Anthony Smith" surfacing as a potential match across 3 systems.<br><br>
+              <strong>Demo note:</strong> This capability is the highest-visibility proof point for non-technical stakeholders. If any business stakeholders are present, this is the moment to capture their attention.
+            </div>
+          </div>
+
+          <div class="chal">
+            <div class="chal-t c-blu">Capability 2: Automated Deduplication</div>
+            <div class="chal-d">
+              <strong>Technical context:</strong> Informatica MDM uses a combination of deterministic (exact match on canonical identifiers), probabilistic (weighted field scoring), and fuzzy (phonetic, variant spelling) matching algorithms. The survivorship engine applies configurable rules to determine which field value "wins" when records conflict.<br><br>
+              <strong>S&amp;W relevance:</strong> Each M&amp;A acquisition brings 7+ applications with different naming conventions, address formats, and client identifiers. The deduplication engine is what makes the M&amp;A onboarding playbook repeatable.<br><br>
+              <strong>Demo note:</strong> Show a batch ingestion of 1,000 records from a simulated acquisition source, run through the deduplication engine, and display the consolidated Golden Record output. Daniel Pepermans will be watching this closely.
+            </div>
+          </div>
+
+          <div class="chal">
+            <div class="chal-t">Capability 3: Address Doctor</div>
+            <div class="chal-d">
+              <strong>Technical context:</strong> Address Verification Enterprise (Address Doctor) uses the Informatica global address reference database to validate, standardize, and enrich postal addresses. Resolves free-text inputs (e.g., "123 High Street London") into structured, ISO-standardized outputs.<br><br>
+              <strong>S&amp;W relevance:</strong> The dossier explicitly notes "unstandardized metadata formats — reconciling free-text address lines against integer country lookups." Also covers automated phone carrier verification and email validation.<br><br>
+              <strong>Demo note:</strong> Live address verification is visually impressive. Show the before/after for a UK address with a typo, and show the structured output with postcode validation and country code resolution.
+            </div>
+          </div>
+
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:24px;">
+
+          <div class="chal">
+            <div class="chal-t c-pur">Capability 4: B2B Relationship Mapping</div>
+            <div class="chal-d">
+              <strong>Technical context:</strong> Informatica MDM's native hierarchy management capability allows modeling and visualization of complex multi-entity relationship structures within the MDM data model. Organizations, subsidiaries, contacts, and associated private clients are linked with directional relationship types (e.g., "is billing contact for," "is private client of," "is subsidiary of").<br><br>
+              <strong>S&amp;W relevance:</strong> The exact hierarchy S&amp;W described — Organization → Billing Executive → Personal Tax Client → Engagements — maps directly to this capability. Present the relationship hierarchy diagram from Slide 5 and then show the MDM UI reflecting the same structure.<br><br>
+              <strong>Demo note:</strong> Carrie Hopkins-Day and Chris Sharples will be particularly interested in this. It demonstrates that the complexity of their B2B client model is a solved problem in IDMC, not a custom build.
+            </div>
+          </div>
+
+          <div class="notes-panel">
+            <div class="notes-title">🎤 Demo Session Agreed Structure (June 26 Call)</div>
+            <div class="notes-body">
+              The 90-minute technical demo was agreed with the following structure:<br><br>
+              • <strong>First 10–15 min:</strong> High-level context and platform overview (~5 slides). Keep this tight — the audience is technical and already briefed. Jump to product quickly.<br><br>
+              • <strong>40–45 min:</strong> Live product demo — Search-Before-Create → Automated Deduplication → Global Address Verification → B2B Relationship Mapping. Lead with Search-Before-Create (highest impact) and save Relationship Mapping for the close.<br><br>
+              • <strong>Remaining time:</strong> Interactive Q&amp;A and technical architecture next steps.<br><br>
+              <strong>Scheduling constraint:</strong> Must be after 12:00 PM BST / 6:00 AM CDT to accommodate UK and US Central time zones.
+            </div>
+          </div>
+
+          <div class="notes-panel">
+            <div class="notes-title">⚠️ Competition Notes</div>
+            <div class="notes-body">
+              <strong>Microsoft Purview:</strong> Currently installed for basic cataloging. S&amp;W does NOT own the Data Governance module and technical leadership has acknowledged Purview cannot function as an operational MDM hub. Don't open this comparison — if Purview comes up, acknowledge its role as cataloging/governance and clearly differentiate MDM as the operational mastering layer.<br><br>
+              <strong>Internal tactical build:</strong> Daniel Pepermans explored this and it was rejected by technical leadership. The risk is it resurfaces under budget pressure. Counter: "An internal build doesn't come with pre-built M&amp;A deduplication logic, Address Doctor, survivorship engines, or a MuleSoft integration layer — those would need to be custom-built and maintained indefinitely."<br><br>
+              <strong>Gartner MQ:</strong> Chris Wright reviewed this and acknowledged Informatica as the top-right leader. Reference this if needed, but don't lead with it — Chris already knows.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 7 — M&A ENGINE + ROADMAP NOTES
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s7">
+    <div class="int-badge">
+      <span class="lbl">🔒 Internal</span>
+      <span class="note">Slide 7 — M&amp;A Engine &amp; Roadmap — Speaker Notes</span>
+    </div>
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">M&amp;A Engine + Roadmap — Internal Detail</span>
+    </div>
+    <div class="body">
+      <div class="stitle" style="margin-bottom:24px;">The M&amp;A Onboarding Engine — <span class="c-grn">The Compounding ROI Story</span></div>
+      <div class="col2" style="flex:1;gap:64px;align-items:start;">
+
+        <div style="display:flex;flex-direction:column;gap:24px;" class="scrollable">
+
+          <div class="quote">
+            <div class="quote-text">"S&amp;W acquires boutique firms regularly. Each firm brings approximately 7 siloed applications. Rather than a clean 'line in the sand,' S&amp;W faces continuous data proliferation, requiring an automated MDM deduplication engine."</div>
+            <div class="quote-attr">— Discovery Notes, June 26 Call</div>
+          </div>
+
+          <div class="chal">
+            <div class="chal-t c-ora">Why This Is the Strongest ROI Angle</div>
+            <div class="chal-d">
+              For most customers, MDM is a one-time data cleanup. For S&amp;W, it's a permanent operational necessity.<br><br>
+              The company's growth model — continuous M&amp;A of boutique accounting firms — means new data chaos arrives with every acquisition. Without MDM, the Data Services team will perpetually fight a re-keying, deduplication, and ID-linking battle that never ends.<br><br>
+              With MDM, each acquisition is an automated intake through the same proven deduplication engine. The ROI compounds with every firm acquired. This is a strategic infrastructure argument, not just a data quality argument.
+            </div>
+          </div>
+
+          <div class="chal">
+            <div class="chal-t">Phase 1 Gate: Unconsolidated Record Counts</div>
+            <div class="chal-d">
+              The current commercial gate is this: Jeff Bertrand needs total unconsolidated record counts across D365 CRM, Intapp, and Iris Star to calculate the ROM. Informatica's commercial model is based on total record counts across all connected source systems.<br><br>
+              Chris Wright and Carrie Hopkins-Day are responsible for consolidating this and emailing Linda Kressin. This is the most critical action item before the ROM can be generated for CIO approval.<br><br>
+              Prompt: If this hasn't been completed, follow up with Linda and Chris Wright — frame it as unblocking the budget conversation, not a vendor request.
+            </div>
+          </div>
+
+          <div class="chal">
+            <div class="chal-t c-blu">Implementation Model Decision</div>
+            <div class="chal-d">
+              S&amp;W is evaluating two options:<br><br>
+              <strong>Internal Data Services implementation:</strong> Builds institutional knowledge within the team. Carrie Hopkins-Day's team would lead. Risk: capacity constraints given current MuleSoft delivery pressures.<br><br>
+              <strong>Informatica Professional Services (IPS) co-delivery:</strong> Structured implementation guidance with Informatica expertise. Risk: perceived as additional external cost at a time of CAPEX scrutiny.<br><br>
+              A co-delivery framework (IPS + internal Data Services in parallel) is often the best path for capability building without full dependency on external consultants. Frame it as: "IPS brings the MDM-specific expertise so your team doesn't have to learn through trial and error — you build knowledge alongside certified practitioners."
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:24px;">
+
+          <div class="chal">
+            <div class="chal-t">Phase Roadmap — Internal Framing</div>
+            <div class="chal-d">
+              <strong>Phase 1 (Current Year):</strong> Enterprise core — D365, Intapp, Iris Star. Client/Org Master + Contact/People Master. This is the unblocking event for MuleSoft and satisfies the CIO's ROI pressure by demonstrating visible impact on the MuleSoft integration timeline.<br><br>
+              <strong>Phase 2 (Next Year):</strong> Line-of-business expansion — tax, audit, bookkeeping, insolvency apps. Engagement Master + Reference Data standardization. Repeatable onboarding engine for the 45-platform backlog.<br><br>
+              <strong>Phase 3 (Ongoing):</strong> Vendor/Supplier Master. AI agent deployment on trusted data. Investor board AI mandate fulfilled. This is the board-level vision — an AI-ready enterprise where every system consumes MDM-governed data.
+            </div>
+          </div>
+
+          <div class="notes-panel">
+            <div class="notes-title">🎤 CAPEX Pressure Response</div>
+            <div class="notes-body">
+              Chris Wright and Carrie Hopkins-Day face executive pressure to demonstrate ROI on MuleSoft before new software investments. Frame MDM as the investment that validates MuleSoft:<br><br>
+              <em>"The MuleSoft investment delivers its full value only when it has canonical data models to work with. Phase 1 MDM — deployed this year — is what makes the MuleSoft Process API layer go live. Without MDM, MuleSoft stays in tactical mode. With MDM, MuleSoft becomes the enterprise integration backbone you bought it to be."</em><br><br>
+              Additionally, the Azure Marketplace procurement path means S&W can use committed Microsoft spend — it's not an additional budget line, it's redirecting an existing commitment.
+            </div>
+          </div>
+
+          <div class="notes-panel">
+            <div class="notes-title">📊 Azure Marketplace Commercial Mechanics</div>
+            <div class="notes-body">
+              S&W has existing committed Microsoft Azure cloud spend agreements (tied to their Microsoft Fabric and Azure infrastructure build-out). Because Informatica is a Microsoft ISV, Informatica IDMC can be procured directly through the Azure Marketplace.<br><br>
+              This means S&W can apply their existing, committed Microsoft Azure spend toward the Informatica IDMC license — effectively "burning down" their Azure commitment while acquiring MDM. No new procurement cycle. The CFO is already familiar with the Azure Marketplace mechanism (they're signing MuleSoft MQ through a similar path).<br><br>
+              Work with Linda Kressin and Mary Grace Davis to confirm the exact Azure Marketplace SKU and confirm S&W's Azure commitment balance before raising this in customer conversations.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 8 — NEXT STEPS + OBJECTION HANDLING
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s8">
+    <div class="int-badge">
+      <span class="lbl">🔒 Internal</span>
+      <span class="note">Slide 8 — Next Steps &amp; Objection Handling</span>
+    </div>
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">Next Steps — Internal Action Items</span>
+    </div>
+    <div class="body">
+      <div class="stitle" style="margin-bottom:24px;">Deal Status &amp; <span class="c-ora">Critical Action Items</span></div>
+      <div class="col2" style="flex:1;gap:64px;align-items:start;">
+
+        <div style="display:flex;flex-direction:column;gap:24px;" class="scrollable">
+
+          <div style="font-size:28px;font-weight:800;color:var(--muted);margin-bottom:4px;">Open Action Items by Owner</div>
+
+          <div class="chal" style="border-left:3px solid var(--red);">
+            <div class="chal-t c-red">🚨 [Customer — Blocking] Record Count Consolidation</div>
+            <div class="chal-d"><strong>Owner:</strong> Chris Wright &amp; Carrie Hopkins-Day → Linda Kressin<br><strong>What:</strong> Total unconsolidated record counts across D365 CRM, Intapp, and Iris Star<br><strong>Why critical:</strong> Jeff Bertrand cannot generate the ROM without this. The ROM is required for CIO budget approval. This is the current commercial gate.<br><strong>Status:</strong> Assigned on June 26 call. Follow up if not received.</div>
+          </div>
+
+          <div class="chal" style="border-left:3px solid var(--orange);">
+            <div class="chal-t c-ora">[Informatica] ROM Commercial Estimate</div>
+            <div class="chal-d"><strong>Owner:</strong> Jeff Bertrand &amp; Linda Kressin<br><strong>What:</strong> Generate ROM commercial estimate based on record counts (IDMC pricing based on total unconsolidated records across all connected source systems)<br><strong>Why:</strong> Chris Wright needs this to seek formal budget approval from the CIO</div>
+          </div>
+
+          <div class="chal" style="border-left:3px solid var(--blue);">
+            <div class="chal-t c-blu">[Customer] Implementation Model Decision</div>
+            <div class="chal-d"><strong>Owner:</strong> Chris Wright, Carrie Hopkins-Day, Jeremy<br><strong>What:</strong> Internal resourcing (Data Services team) vs. Informatica Professional Services co-delivery framework<br><strong>Recommendation:</strong> Position IPS co-delivery as capability-building, not just project delivery</div>
+          </div>
+
+          <div class="chal" style="border-left:3px solid var(--green);">
+            <div class="chal-t c-grn">[Joint] 90-Minute Technical Demo</div>
+            <div class="chal-d"><strong>Owner:</strong> Joint scheduling (Linda + Chris Wright)<br><strong>What:</strong> Demo: Search-Before-Create → Deduplication → Address Verification → B2B Relationship Mapping<br><strong>When:</strong> After 12:00 PM BST / 6:00 AM CDT<br><strong>Matt Lutostanski:</strong> Owns the demo preparation and execution</div>
+          </div>
+
+          <div class="chal" style="border-left:3px solid var(--purple);">
+            <div class="chal-t c-pur">[Salesforce] MuleSoft Architecture Review</div>
+            <div class="chal-d"><strong>Owner:</strong> Mary Grace Davis<br><strong>What:</strong> Coordinate architectural review session between S&W's integration team and a MuleSoft process-layer architect<br><strong>Timing:</strong> Next Wednesday (from June 26 call) — confirm status</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:24px;">
+          <div style="font-size:28px;font-weight:800;color:var(--muted);margin-bottom:4px;">Objection Handling Guide</div>
+
+          <div class="notes-panel">
+            <div class="notes-title">❓ "We already have Microsoft Purview"</div>
+            <div class="notes-body">
+              Acknowledge and differentiate: <em>"Purview is excellent for data cataloging — tracking what data exists, who owns it, and classifying it. What it doesn't do is operational entity mastering — surviving, deduplicating, and providing canonical Golden Records that your Process APIs can reference. Carrie's team acknowledged this when they confirmed they don't own the full DG module. Purview and IDMC are complementary."</em>
+            </div>
+          </div>
+
+          <div class="notes-panel">
+            <div class="notes-title">❓ "Can we build this ourselves in Fabric?"</div>
+            <div class="notes-body">
+              <em>"The team internally evaluated a tactical Fabric-based bridge and concluded it wouldn't solve canonical modeling or M&amp;A scale. A custom build also means your team owns the deduplication logic, the survivorship rules engine, the address verification integrations, and the MuleSoft connector — indefinitely. IDMC ships with all of those pre-built and maintained. The build-vs-buy math doesn't favor custom at S&amp;W's acquisition pace."</em>
+            </div>
+          </div>
+
+          <div class="notes-panel">
+            <div class="notes-title">❓ "We're under CAPEX pressure — another platform is hard to justify"</div>
+            <div class="notes-body">
+              Two angles: (1) Azure Marketplace procurement — it burns down committed Microsoft spend, no new budget line. (2) MuleSoft ROI dependency — the MuleSoft investment only delivers its promised value once Process APIs are live. Process APIs require MDM. Therefore, MDM is what makes the already-approved MuleSoft spend pay off. MDM is the unlock, not an additional cost.
+            </div>
+          </div>
+
+          <div class="notes-panel">
+            <div class="notes-title">❓ "What happens to our Fabric investment?"</div>
+            <div class="notes-body">
+              Informatica IDMC natively integrates with Microsoft Azure/Fabric. Fabric remains the data warehouse and analytical layer. MDM is the operational mastering hub. The two are complementary and work in the same Azure infrastructure. S&W doesn't choose between them.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<div class="nav">
+  <button class="nav-btn" onclick="go(-1)">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" onclick="go(1)">&#8594;</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsEl = document.getElementById('dots');
+  let cur = 0;
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.onclick = () => jump(i);
+    dotsEl.appendChild(d);
+  });
+  function jump(n) {
+    if (n < 0 || n >= slides.length) return;
+    slides[cur].classList.remove('active');
+    slides[cur].classList.add('prev');
+    slides[n].classList.remove('prev');
+    slides[n].classList.add('active');
+    dotsEl.children[cur].classList.remove('on');
+    dotsEl.children[n].classList.add('on');
+    cur = n;
+    setTimeout(() => { slides.forEach((s, i) => { if (i !== cur) s.classList.remove('prev'); }); }, 550);
+  }
+  function go(dir) { jump(cur + dir); }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                    { e.preventDefault(); go(-1); }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>S&W × Informatica MDM — Customer Presentation</title>
+  <style>
+    :root {
+      --bg:      #060F1C;
+      --panel:   #0A1B2E;
+      --card:    #0F2540;
+      --border:  #1C3A5A;
+      --orange:  #F26322;
+      --orange2: #FF8C4A;
+      --blue:    #2A9FD6;
+      --green:   #00C896;
+      --red:     #E8404A;
+      --purple:  #8B5CF6;
+      --text:    #FFFFFF;
+      --muted:   #8BA5BF;
+      --dim:     #4A6A85;
+      color-scheme: dark;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 3456px; height: 1994px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    .deck { position: relative; width: 3456px; height: 1994px; overflow: hidden; }
+    .slide {
+      position: absolute; inset: 0;
+      width: 3456px; height: 1994px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      transform: translateX(80px);
+    }
+    .slide.active  { opacity: 1; pointer-events: all; transform: translateX(0); }
+    .slide.prev    { opacity: 0; transform: translateX(-80px); }
+
+    /* ── Nav ── */
+    .nav {
+      position: fixed; bottom: 52px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 44px; z-index: 9999;
+    }
+    .nav-btn {
+      width: 84px; height: 84px; border-radius: 50%;
+      border: 2px solid var(--border); background: rgba(10,27,46,0.92);
+      color: var(--muted); font-size: 34px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; backdrop-filter: blur(6px);
+    }
+    .nav-btn:hover { border-color: var(--orange); color: var(--orange); }
+    .dots { display: flex; gap: 18px; align-items: center; }
+    .dot {
+      width: 14px; height: 14px; border-radius: 7px;
+      background: var(--dim); cursor: pointer; transition: all 0.35s;
+    }
+    .dot.on { background: var(--orange); width: 44px; }
+
+    /* ── Header strip ── */
+    .hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 44px 100px; border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .logo-sw   { font-size: 30px; font-weight: 700; color: var(--muted); letter-spacing: 3px; }
+    .logo-sep  { width: 1px; height: 38px; background: var(--border); margin: 0 28px; }
+    .logo-infa { font-size: 28px; font-weight: 900; color: var(--orange); letter-spacing: 1px; }
+    .hdr-tag   { font-size: 22px; color: var(--dim); text-transform: uppercase; letter-spacing: 2px; }
+
+    /* ── Body ── */
+    .body  { flex: 1; display: flex; flex-direction: column; padding: 72px 100px; }
+    .col2  { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; flex: 1; }
+    .col3  { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 56px; }
+    .col4  { display: grid; grid-template-columns: repeat(4,1fr); gap: 48px; }
+    .col-l { grid-column: 1; }
+    .col-r { grid-column: 2; }
+
+    .stitle { font-size: 76px; font-weight: 900; line-height: 1.05; margin-bottom: 20px; }
+    .ssub   { font-size: 38px; color: var(--muted); line-height: 1.4; margin-bottom: 56px; }
+
+    /* ── Tags / badges ── */
+    .tag {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 10px 22px; border-radius: 8px;
+      font-size: 24px; font-weight: 700;
+    }
+    .t-ora { background: rgba(242,99,34,.15); color: var(--orange); border: 1px solid rgba(242,99,34,.35); }
+    .t-red { background: rgba(232,64,74,.15); color: var(--red);    border: 1px solid rgba(232,64,74,.35); }
+    .t-grn { background: rgba(0,200,150,.15);  color: var(--green);  border: 1px solid rgba(0,200,150,.35); }
+    .t-blu { background: rgba(42,159,214,.15); color: var(--blue);   border: 1px solid rgba(42,159,214,.35); }
+    .t-pur { background: rgba(139,92,246,.15); color: var(--purple); border: 1px solid rgba(139,92,246,.35); }
+
+    .ph1 { background: rgba(242,99,34,.2); color: var(--orange); border:1px solid rgba(242,99,34,.4); padding:8px 20px; border-radius:6px; font-size:22px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
+    .ph2 { background: rgba(42,159,214,.2); color: var(--blue);  border:1px solid rgba(42,159,214,.4); padding:8px 20px; border-radius:6px; font-size:22px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
+
+    /* ── Pain / Win rows ── */
+    .pain-row {
+      display: flex; align-items: flex-start; gap: 24px;
+      padding: 32px 40px;
+      background: rgba(232,64,74,.07);
+      border-left: 4px solid var(--red);
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 22px;
+    }
+    .win-row {
+      display: flex; align-items: flex-start; gap: 24px;
+      padding: 32px 40px;
+      background: rgba(0,200,150,.07);
+      border-left: 4px solid var(--green);
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 22px;
+    }
+    .pain-row p, .win-row p { font-size: 28px; line-height: 1.55; }
+    .pain-row .dot { width:12px; height:12px; background:var(--red);   border-radius:50%; margin-top:10px; flex-shrink:0; }
+    .win-row  .dot { width:12px; height:12px; background:var(--green); border-radius:50%; margin-top:10px; flex-shrink:0; }
+
+    /* ── Stat ── */
+    .stat { text-align: center; }
+    .stat-n { font-size: 100px; font-weight: 900; color: var(--orange); line-height:1; }
+    .stat-l { font-size: 26px; color: var(--muted); margin-top: 12px; }
+
+    /* ── Capability cards ── */
+    .cap {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 24px; padding: 56px 52px;
+      cursor: default; transition: all .3s ease;
+      position: relative; overflow: hidden;
+    }
+    .cap::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: var(--orange); transform: scaleX(0); transition: transform .3s ease;
+    }
+    .cap:hover { border-color: var(--orange); transform: translateY(-10px); box-shadow: 0 28px 64px rgba(242,99,34,.14); }
+    .cap:hover::before { transform: scaleX(1); }
+    .cap-ico { font-size: 72px; margin-bottom: 28px; display: block; }
+    .cap-t   { font-size: 36px; font-weight: 800; margin-bottom: 16px; }
+    .cap-d   { font-size: 26px; color: var(--muted); line-height: 1.55; }
+    .cap-ex  { margin-top: 20px; padding: 20px 24px; background: rgba(242,99,34,.09); border-radius: 10px; font-size: 24px; color: var(--orange); font-style: italic; }
+
+    /* ── Domain cards ── */
+    .dom {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 44px;
+    }
+    .dom-pri { font-size: 21px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+    .dom-t   { font-size: 34px; font-weight: 800; margin-bottom: 18px; }
+    .dom-d   { font-size: 25px; color: var(--muted); line-height: 1.6; }
+
+    /* ── Accent text ── */
+    .c-ora { color: var(--orange); }
+    .c-red { color: var(--red); }
+    .c-grn { color: var(--green); }
+    .c-blu { color: var(--blue); }
+    .c-pur { color: var(--purple); }
+    .c-mut { color: var(--muted); }
+    .fw9   { font-weight: 900; }
+    .fw8   { font-weight: 800; }
+    .fw7   { font-weight: 700; }
+
+    /* ── S1 Title slide ── */
+    #s1 { display: flex; flex-direction: column; }
+    #s1 .hero {
+      flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center; position:relative; padding: 0 200px;
+    }
+    #s1 .hero-bg {
+      position:absolute; inset:0; overflow:hidden;
+      background: radial-gradient(ellipse 120% 80% at 50% 50%, rgba(242,99,34,.08) 0%, transparent 70%);
+    }
+    #s1 .kicker { font-size:28px; font-weight:700; color:var(--orange); letter-spacing:4px; text-transform:uppercase; margin-bottom:36px; }
+    #s1 .big-t  { font-size:120px; font-weight:900; line-height:1.0; margin-bottom:36px; }
+    #s1 .big-s  { font-size:44px; color:var(--muted); line-height:1.5; max-width:2200px; }
+    #s1 .stats-row { display:flex; gap:120px; margin-top:100px; z-index:1; }
+    #s1 .stat-n { font-size:80px; }
+
+    /* ── S2 Current state ── */
+    #s2 { display:flex; flex-direction:column; }
+    #s2 .body { flex:1; }
+
+    /* ── S7 Roadmap ── */
+    .roadmap { display:flex; align-items:stretch; gap:0; }
+    .rm-phase {
+      flex:1; background:var(--card); border:1px solid var(--border);
+      border-radius:20px; padding:52px; position:relative;
+    }
+    .rm-phase + .rm-phase { margin-left:4px; border-radius:0; }
+    .rm-phase:first-child { border-radius:20px 0 0 20px; }
+    .rm-phase:last-child  { border-radius:0 20px 20px 0; }
+    .rm-arrow {
+      display:flex; align-items:center; justify-content:center;
+      padding:0 8px; color:var(--dim); font-size:48px;
+    }
+
+    /* ── Next steps ── */
+    .ns-card {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:18px; padding:48px 52px;
+      display:flex; align-items:flex-start; gap:32px;
+    }
+    .ns-num {
+      width:72px; height:72px; border-radius:50%;
+      background:rgba(242,99,34,.15); border:2px solid rgba(242,99,34,.4);
+      color:var(--orange); font-size:32px; font-weight:900;
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .ns-t  { font-size:30px; font-weight:800; margin-bottom:10px; }
+    .ns-d  { font-size:25px; color:var(--muted); line-height:1.55; }
+  </style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 1 — TITLE
+  ══════════════════════════════════════════════════ -->
+  <div class="slide active" id="s1">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span>
+        <span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">Enterprise Data Foundation · July 2026</span>
+    </div>
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="kicker" style="z-index:1;">Informatica IDMC × MuleSoft</div>
+      <div class="big-t" style="z-index:1;">
+        Unblocking the<br><span class="c-ora">Enterprise Integration Layer</span>
+      </div>
+      <div class="big-s" style="z-index:1;">
+        A Multidomain MDM strategy that resolves your canonical data model blocker,<br>
+        eliminates M&amp;A data chaos, and lays the foundation for trusted AI.
+      </div>
+      <div class="stats-row" style="z-index:1;">
+        <div class="stat">
+          <div class="stat-n c-ora">45</div>
+          <div class="stat-l">Platforms in<br>integration backlog</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n c-red">100%</div>
+          <div class="stat-l">Manual client<br>onboarding today</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n c-blu">7+</div>
+          <div class="stat-l">Disparate apps per<br>M&amp;A acquisition</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n c-grn">5</div>
+          <div class="stat-l">MDM domains<br>to master</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 2 — CURRENT STATE
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s2">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">Current State</span>
+    </div>
+    <div class="body" style="flex:1;padding:64px 100px;">
+      <div class="stitle">Where Things Stand Today</div>
+      <div class="col2" style="flex:1;align-items:stretch;">
+        <!-- Left: SVG diagram -->
+        <div style="display:flex;flex-direction:column;justify-content:center;">
+          <svg viewBox="0 0 720 780" width="100%" style="max-height:1380px;">
+            <defs>
+              <marker id="arr-red" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                <polygon points="0 0,10 3.5,0 7" fill="#E8404A"/>
+              </marker>
+              <marker id="arr-dim" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                <polygon points="0 0,10 3.5,0 7" fill="#4A6A85"/>
+              </marker>
+            </defs>
+
+            <!-- Source systems (left column) -->
+            <!-- D365 -->
+            <rect x="20" y="40" width="220" height="80" rx="10" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+            <text x="130" y="75" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="20" font-weight="700">Dynamics 365</text>
+            <text x="130" y="100" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="16">New CRM</text>
+
+            <!-- Intapp -->
+            <rect x="20" y="180" width="220" height="80" rx="10" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+            <text x="130" y="215" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="20" font-weight="700">Intapp</text>
+            <text x="130" y="240" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="16">KYC / Vetting</text>
+
+            <!-- Iris Star -->
+            <rect x="20" y="320" width="220" height="80" rx="10" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+            <text x="130" y="355" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="20" font-weight="700">Iris Star</text>
+            <text x="130" y="380" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="16">Practice Mgmt (PMS)</text>
+
+            <!-- M&A cluster -->
+            <rect x="20" y="460" width="220" height="120" rx="10" fill="rgba(232,64,74,0.08)" stroke="rgba(232,64,74,0.4)" stroke-width="2" stroke-dasharray="8,5"/>
+            <text x="130" y="505" text-anchor="middle" fill="#E8404A" font-family="Helvetica Neue,Arial" font-size="19" font-weight="700">M&amp;A Acquisitions</text>
+            <text x="130" y="530" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="15">7+ apps per acquisition</text>
+            <text x="130" y="553" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="15">45 platforms in backlog</text>
+            <text x="130" y="570" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="15">…and growing</text>
+
+            <!-- Red dashed flow arrows -->
+            <!-- D365 → Intapp -->
+            <line x1="130" y1="120" x2="130" y2="178" stroke="#E8404A" stroke-width="3" stroke-dasharray="8,5" marker-end="url(#arr-red)"/>
+            <text x="140" y="155" fill="#E8404A" font-family="Helvetica Neue,Arial" font-size="14" font-weight="600">manual email</text>
+
+            <!-- Intapp → Iris Star -->
+            <line x1="130" y1="260" x2="130" y2="318" stroke="#E8404A" stroke-width="3" stroke-dasharray="8,5" marker-end="url(#arr-red)"/>
+            <text x="140" y="294" fill="#E8404A" font-family="Helvetica Neue,Arial" font-size="14" font-weight="600">manual re-key</text>
+
+            <!-- Center problem zone -->
+            <rect x="280" y="20" width="420" height="600" rx="16" fill="rgba(232,64,74,0.04)" stroke="rgba(232,64,74,0.2)" stroke-width="1.5"/>
+
+            <!-- Problem labels -->
+            <text x="490" y="80" text-anchor="middle" fill="#E8404A" font-family="Helvetica Neue,Arial" font-size="26" font-weight="800">⚠ Duplicate Records</text>
+            <text x="490" y="110" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="18">"Tony Smith" ≠ "Anthony Smith"</text>
+
+            <text x="490" y="190" text-anchor="middle" fill="#E8404A" font-family="Helvetica Neue,Arial" font-size="26" font-weight="800">⚠ No Canonical Data Model</text>
+            <text x="490" y="222" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="18">MuleSoft Process APIs blocked</text>
+
+            <text x="490" y="305" text-anchor="middle" fill="#E8404A" font-family="Helvetica Neue,Arial" font-size="26" font-weight="800">⚠ 100% Manual Onboarding</text>
+            <text x="490" y="337" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="18">Days–weeks per client, error-prone</text>
+
+            <text x="490" y="420" text-anchor="middle" fill="#E8404A" font-family="Helvetica Neue,Arial" font-size="26" font-weight="800">⚠ Fragmented M&amp;A Data</text>
+            <text x="490" y="452" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="18">No repeatable onboarding engine</text>
+
+            <!-- Fabric tactical note at bottom -->
+            <rect x="280" y="660" width="420" height="80" rx="10" fill="rgba(42,159,214,0.08)" stroke="rgba(42,159,214,0.25)" stroke-width="1.5"/>
+            <text x="490" y="695" text-anchor="middle" fill="#2A9FD6" font-family="Helvetica Neue,Arial" font-size="18" font-weight="700">Microsoft Fabric: ID linking only</text>
+            <text x="490" y="720" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="15">No conflict resolution · No survivorship rules</text>
+
+            <!-- MuleSoft BLOCKED box (right) -->
+            <rect x="560" y="230" width="140" height="120" rx="12" fill="rgba(232,64,74,0.12)" stroke="rgba(232,64,74,0.5)" stroke-width="2"/>
+            <text x="630" y="275" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="18" font-weight="800">MuleSoft</text>
+            <text x="630" y="302" text-anchor="middle" fill="#E8404A" font-family="Helvetica Neue,Arial" font-size="24" font-weight="900">⛔</text>
+            <text x="630" y="330" text-anchor="middle" fill="#E8404A" font-family="Helvetica Neue,Arial" font-size="15">BLOCKED</text>
+
+            <!-- Connector arrows from source systems to center zone -->
+            <line x1="242" y1="80" x2="278" y2="80" stroke="#4A6A85" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr-dim)"/>
+            <line x1="242" y1="220" x2="278" y2="220" stroke="#4A6A85" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr-dim)"/>
+            <line x1="242" y1="360" x2="278" y2="360" stroke="#4A6A85" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr-dim)"/>
+          </svg>
+        </div>
+
+        <!-- Right: Pain points text -->
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:0;">
+          <div style="font-size:34px;font-weight:800;color:var(--red);margin-bottom:36px;">Five Critical Blockers</div>
+          <div class="pain-row">
+            <div class="dot"></div>
+            <p><strong>MuleSoft is blocked</strong> — Chris Wright cannot define canonical data models at the Process API layer without an MDM hub providing standardized data structures and unique identifiers.</p>
+          </div>
+          <div class="pain-row">
+            <div class="dot"></div>
+            <p><strong>100% manual onboarding</strong> — Every new client requires hand-keying into D365, then re-keying via email into Intapp, then re-keying again into Iris Star PMS. No automation exists.</p>
+          </div>
+          <div class="pain-row">
+            <div class="dot"></div>
+            <p><strong>Rampant duplicate records</strong> — Each M&amp;A acquisition floods the estate with conflicting formats. "Tony Smith" and "Anthony Smith" are the same person — your systems don't know that.</p>
+          </div>
+          <div class="pain-row">
+            <div class="dot"></div>
+            <p><strong>Complex B2B relationship webs</strong> — A single corporate client spans an organization, limited company, billing executives, and private tax individuals. No system maps this coherently today.</p>
+          </div>
+          <div class="pain-row">
+            <div class="dot"></div>
+            <p><strong>AI readiness at risk</strong> — The investor board's AI task force cannot safely deploy LLMs or agents without a clean, governed data layer. Unfiltered PII flowing into LLM frontends is a live risk.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 3 — MDM AS CRITICAL PATH
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s3">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">Why MDM Is Your Critical Path</span>
+    </div>
+    <div class="body" style="flex:1;padding:64px 100px;">
+      <div class="stitle">MDM Is the <span class="c-ora">Unblocking Event</span></div>
+      <div class="col2" style="flex:1;align-items:center;gap:100px;">
+        <!-- Left: explanation -->
+        <div style="display:flex;flex-direction:column;justify-content:center;">
+          <div style="font-size:32px;color:var(--muted);margin-bottom:48px;line-height:1.6;">
+            Chris Wright's team cannot build reusable Process APIs in MuleSoft without a canonical data model — and that model cannot be defined without MDM.
+          </div>
+
+          <div class="win-row">
+            <div class="dot"></div>
+            <p><strong>Canonical Data Model</strong> — MDM defines the standard entity structures (Client, Contact, Engagement) that MuleSoft's Process APIs need to transform and route data consistently across systems.</p>
+          </div>
+          <div class="win-row">
+            <div class="dot"></div>
+            <p><strong>Unique Identifiers</strong> — MDM assigns a Golden Record ID to each mastered entity. MuleSoft uses this as the authoritative key to orchestrate data across D365, Intapp, and Iris Star without point-to-point coupling.</p>
+          </div>
+          <div class="win-row">
+            <div class="dot"></div>
+            <p><strong>Event-Driven Resilience</strong> — MuleSoft MQ + MDM together handle long-running onboarding processes (days to weeks) by queuing data events and replaying them if a downstream system is unavailable.</p>
+          </div>
+          <div class="win-row">
+            <div class="dot"></div>
+            <p><strong>Reconfigurability Mandate Met</strong> — The tactical point-to-point integrations currently being built under executive timeline pressure can be absorbed by MuleSoft once MDM provides the canonical reference layer.</p>
+          </div>
+        </div>
+
+        <!-- Right: Visual diagram -->
+        <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;">
+          <svg viewBox="0 0 600 800" width="580" style="max-height:1300px;">
+            <defs>
+              <marker id="arr-grn" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                <polygon points="0 0,10 3.5,0 7" fill="#00C896"/>
+              </marker>
+              <marker id="arr-orange" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                <polygon points="0 0,10 3.5,0 7" fill="#F26322"/>
+              </marker>
+            </defs>
+
+            <!-- WITHOUT MDM (top half) -->
+            <text x="300" y="36" text-anchor="middle" fill="#E8404A" font-family="Helvetica Neue,Arial" font-size="22" font-weight="800" letter-spacing="2">WITHOUT MDM</text>
+
+            <!-- MuleSoft blocked box -->
+            <rect x="150" y="55" width="300" height="90" rx="12" fill="rgba(232,64,74,0.1)" stroke="rgba(232,64,74,0.5)" stroke-width="2"/>
+            <text x="300" y="100" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="24" font-weight="800">MuleSoft Process APIs</text>
+            <text x="300" y="130" text-anchor="middle" fill="#E8404A" font-family="Helvetica Neue,Arial" font-size="20" font-weight="700">⛔ BLOCKED — No Canonical Model</text>
+
+            <!-- Point to point arrows -->
+            <path d="M 60 220 Q 60 185 130 185" stroke="#E8404A" stroke-width="2" fill="none" stroke-dasharray="6,4" marker-end="url(#arr-red)"/>
+            <path d="M 300 220 L 300 185" stroke="#E8404A" stroke-width="2" fill="none" stroke-dasharray="6,4" marker-end="url(#arr-red)"/>
+            <path d="M 540 220 Q 540 185 470 185" stroke="#E8404A" stroke-width="2" fill="none" stroke-dasharray="6,4" marker-end="url(#arr-red)"/>
+
+            <rect x="20" y="220" width="120" height="60" rx="8" fill="#0F2540" stroke="#1C3A5A" stroke-width="1.5"/>
+            <text x="80" y="248" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="17" font-weight="700">D365</text>
+            <text x="80" y="268" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="14">CRM</text>
+
+            <rect x="240" y="220" width="120" height="60" rx="8" fill="#0F2540" stroke="#1C3A5A" stroke-width="1.5"/>
+            <text x="300" y="248" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="17" font-weight="700">Intapp</text>
+            <text x="300" y="268" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="14">KYC</text>
+
+            <rect x="460" y="220" width="120" height="60" rx="8" fill="#0F2540" stroke="#1C3A5A" stroke-width="1.5"/>
+            <text x="520" y="248" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="17" font-weight="700">Iris Star</text>
+            <text x="520" y="268" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="14">PMS</text>
+
+            <!-- Divider -->
+            <line x1="30" y1="330" x2="570" y2="330" stroke="#1C3A5A" stroke-width="1.5" stroke-dasharray="12,6"/>
+
+            <!-- WITH MDM (bottom half) -->
+            <text x="300" y="368" text-anchor="middle" fill="#00C896" font-family="Helvetica Neue,Arial" font-size="22" font-weight="800" letter-spacing="2">WITH INFORMATICA MDM</text>
+
+            <!-- MDM hub -->
+            <rect x="160" y="390" width="280" height="100" rx="14" fill="rgba(242,99,34,0.12)" stroke="rgba(242,99,34,0.5)" stroke-width="2.5"/>
+            <text x="300" y="432" text-anchor="middle" fill="#F26322" font-family="Helvetica Neue,Arial" font-size="22" font-weight="900">Informatica IDMC</text>
+            <text x="300" y="460" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="17">MDM · DI · DQ · Address Verification</text>
+
+            <!-- Sources feeding MDM -->
+            <rect x="20" y="556" width="120" height="60" rx="8" fill="#0F2540" stroke="#1C3A5A" stroke-width="1.5"/>
+            <text x="80" y="583" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="17" font-weight="700">D365</text>
+            <text x="80" y="602" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="14">CRM</text>
+
+            <rect x="240" y="556" width="120" height="60" rx="8" fill="#0F2540" stroke="#1C3A5A" stroke-width="1.5"/>
+            <text x="300" y="583" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="17" font-weight="700">Intapp</text>
+            <text x="300" y="602" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="14">KYC</text>
+
+            <rect x="460" y="556" width="120" height="60" rx="8" fill="#0F2540" stroke="#1C3A5A" stroke-width="1.5"/>
+            <text x="520" y="583" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="17" font-weight="700">Iris Star</text>
+            <text x="520" y="602" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="14">PMS</text>
+
+            <!-- Arrows: sources → MDM -->
+            <line x1="80" y1="554" x2="200" y2="492" stroke="#00C896" stroke-width="2" marker-end="url(#arr-grn)"/>
+            <line x1="300" y1="554" x2="300" y2="492" stroke="#00C896" stroke-width="2" marker-end="url(#arr-grn)"/>
+            <line x1="520" y1="554" x2="400" y2="492" stroke="#00C896" stroke-width="2" marker-end="url(#arr-grn)"/>
+
+            <!-- MuleSoft UNBLOCKED -->
+            <rect x="150" y="680" width="300" height="90" rx="12" fill="rgba(0,200,150,0.1)" stroke="rgba(0,200,150,0.5)" stroke-width="2"/>
+            <text x="300" y="722" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="22" font-weight="800">MuleSoft Process APIs</text>
+            <text x="300" y="752" text-anchor="middle" fill="#00C896" font-family="Helvetica Neue,Arial" font-size="19" font-weight="700">✓ UNBLOCKED — Canonical Model Defined</text>
+
+            <!-- MDM → MuleSoft arrow -->
+            <line x1="300" y1="492" x2="300" y2="678" stroke="#F26322" stroke-width="3" marker-end="url(#arr-orange)"/>
+            <text x="316" y="592" fill="#F26322" font-family="Helvetica Neue,Arial" font-size="16" font-weight="700">Golden Record</text>
+            <text x="316" y="612" fill="#F26322" font-family="Helvetica Neue,Arial" font-size="16" font-weight="700">+ Canonical IDs</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 4 — FUTURE STATE ARCHITECTURE
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s4">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">Future State Architecture</span>
+    </div>
+    <div class="body" style="flex:1;padding:64px 100px;">
+      <div style="display:flex;gap:56px;margin-bottom:24px;align-items:center;">
+        <div class="stitle" style="margin-bottom:0;">The <span class="c-ora">Better Together</span> Architecture</div>
+        <div style="flex:1;"></div>
+        <div class="tag t-ora" style="font-size:26px;">Water filtration plant + pipes &amp; wiring</div>
+      </div>
+
+      <!-- Large architecture SVG -->
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+        <svg viewBox="0 0 3200 1350" width="100%" style="max-height:1500px;">
+          <defs>
+            <marker id="arr-o" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+              <polygon points="0 0,10 3.5,0 7" fill="#F26322"/>
+            </marker>
+            <marker id="arr-b" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+              <polygon points="0 0,10 3.5,0 7" fill="#2A9FD6"/>
+            </marker>
+            <marker id="arr-g" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+              <polygon points="0 0,10 3.5,0 7" fill="#00C896"/>
+            </marker>
+          </defs>
+
+          <!-- ── LAYER LABELS ── -->
+          <text x="320" y="44" text-anchor="middle" fill="#4A6A85" font-family="Helvetica Neue,Arial" font-size="28" font-weight="700" letter-spacing="2">SOURCE SYSTEMS</text>
+          <text x="1200" y="44" text-anchor="middle" fill="#F26322" font-family="Helvetica Neue,Arial" font-size="28" font-weight="700" letter-spacing="2">INFORMATICA IDMC</text>
+          <text x="2080" y="44" text-anchor="middle" fill="#2A9FD6" font-family="Helvetica Neue,Arial" font-size="28" font-weight="700" letter-spacing="2">MULESOFT</text>
+          <text x="2900" y="44" text-anchor="middle" fill="#4A6A85" font-family="Helvetica Neue,Arial" font-size="28" font-weight="700" letter-spacing="2">CONSUMERS</text>
+
+          <!-- ── Column dividers ── -->
+          <line x1="640" y1="60" x2="640" y2="1310" stroke="#1C3A5A" stroke-width="1.5" stroke-dasharray="10,6"/>
+          <line x1="1760" y1="60" x2="1760" y2="1310" stroke="#1C3A5A" stroke-width="1.5" stroke-dasharray="10,6"/>
+          <line x1="2440" y1="60" x2="2440" y2="1310" stroke="#1C3A5A" stroke-width="1.5" stroke-dasharray="10,6"/>
+
+          <!-- ── SOURCE SYSTEMS (left, x~320) ── -->
+          <!-- D365 -->
+          <rect x="80" y="130" width="480" height="100" rx="12" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="320" y="178" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="28" font-weight="800">Dynamics 365 CRM</text>
+          <text x="320" y="210" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="22">Client journey · Golden source</text>
+
+          <!-- Intapp -->
+          <rect x="80" y="290" width="480" height="100" rx="12" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="320" y="338" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="28" font-weight="800">Intapp</text>
+          <text x="320" y="370" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="22">KYC · Legal vetting · Onboarding</text>
+
+          <!-- Iris Star -->
+          <rect x="80" y="450" width="480" height="100" rx="12" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="320" y="498" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="28" font-weight="800">Iris Star PMS</text>
+          <text x="320" y="530" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="22">Billable engagements · Time tracking</text>
+
+          <!-- Azure Fabric -->
+          <rect x="80" y="610" width="480" height="100" rx="12" fill="rgba(42,159,214,0.08)" stroke="rgba(42,159,214,0.3)" stroke-width="2"/>
+          <text x="320" y="658" text-anchor="middle" fill="#2A9FD6" font-family="Helvetica Neue,Arial" font-size="28" font-weight="800">Microsoft Fabric / Azure</text>
+          <text x="320" y="690" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="22">Data warehouse · Infrastructure</text>
+
+          <!-- M&A Sources -->
+          <rect x="80" y="790" width="480" height="130" rx="12" fill="rgba(139,92,246,0.08)" stroke="rgba(139,92,246,0.3)" stroke-width="2" stroke-dasharray="8,5"/>
+          <text x="320" y="840" text-anchor="middle" fill="#8B5CF6" font-family="Helvetica Neue,Arial" font-size="28" font-weight="800">M&amp;A Acquisitions</text>
+          <text x="320" y="872" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="22">45 platforms · 7+ apps per acquisition</text>
+          <text x="320" y="904" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="22">Continuous intake</text>
+
+          <!-- ── INFORMATICA IDMC (center, x~1200) ── -->
+          <!-- Outer glow box -->
+          <rect x="700" y="100" width="1000" height="1060" rx="24" fill="rgba(242,99,34,0.05)" stroke="rgba(242,99,34,0.35)" stroke-width="3"/>
+          <text x="1200" y="158" text-anchor="middle" fill="#F26322" font-family="Helvetica Neue,Arial" font-size="34" font-weight="900">Informatica IDMC</text>
+          <text x="1200" y="196" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="22">"The Water Filtration Plant"</text>
+
+          <!-- MDM Hub -->
+          <rect x="760" y="230" width="880" height="130" rx="14" fill="rgba(242,99,34,0.12)" stroke="rgba(242,99,34,0.5)" stroke-width="2.5"/>
+          <text x="1200" y="283" text-anchor="middle" fill="#F26322" font-family="Helvetica Neue,Arial" font-size="30" font-weight="900">Multidomain MDM Hub</text>
+          <text x="1200" y="320" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="22">Golden Record · Survivorship · Entity Resolution</text>
+
+          <!-- Search-Before-Create -->
+          <rect x="760" y="400" width="410" height="100" rx="12" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="965" y="443" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="24" font-weight="700">Search-Before-Create</text>
+          <text x="965" y="472" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="20">Block duplicates at D365 entry</text>
+
+          <!-- Address Doctor -->
+          <rect x="1230" y="400" width="410" height="100" rx="12" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="1435" y="443" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="24" font-weight="700">Address Doctor</text>
+          <text x="1435" y="472" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="20">Global address verification</text>
+
+          <!-- DI layer -->
+          <rect x="760" y="550" width="880" height="100" rx="12" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="1200" y="596" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="26" font-weight="700">Data Integration (DI)</text>
+          <text x="1200" y="624" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="21">Ingest · Transform · Load from all sources</text>
+
+          <!-- DQ layer -->
+          <rect x="760" y="700" width="880" height="100" rx="12" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="1200" y="746" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="26" font-weight="700">Data Quality (DQ)</text>
+          <text x="1200" y="774" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="21">Profile · Cleanse · Standardize · Enrich</text>
+
+          <!-- Relationship mapping -->
+          <rect x="760" y="850" width="880" height="100" rx="12" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="1200" y="896" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="26" font-weight="700">B2B Relationship Mapping</text>
+          <text x="1200" y="924" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="21">Org → Contacts → Engagements → Private Tax</text>
+
+          <!-- Azure Marketplace note -->
+          <rect x="760" y="1000" width="880" height="100" rx="12" fill="rgba(42,159,214,0.08)" stroke="rgba(42,159,214,0.3)" stroke-width="1.5"/>
+          <text x="1200" y="1046" text-anchor="middle" fill="#2A9FD6" font-family="Helvetica Neue,Arial" font-size="24" font-weight="700">Procure via Azure Marketplace</text>
+          <text x="1200" y="1074" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="20">Burn down Microsoft committed cloud spend · No new budget</text>
+
+          <!-- ── MULESOFT (x~2080) ── -->
+          <rect x="1820" y="100" width="560" height="1060" rx="24" fill="rgba(42,159,214,0.05)" stroke="rgba(42,159,214,0.3)" stroke-width="2.5"/>
+          <text x="2100" y="158" text-anchor="middle" fill="#2A9FD6" font-family="Helvetica Neue,Arial" font-size="34" font-weight="900">MuleSoft</text>
+          <text x="2100" y="196" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="22">"The Pipes &amp; Wiring"</text>
+
+          <!-- System API tier -->
+          <rect x="1870" y="240" width="460" height="90" rx="10" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="2100" y="285" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="22" font-weight="700">System API Layer</text>
+          <text x="2100" y="312" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="18">Connect to each system</text>
+
+          <!-- Process API tier -->
+          <rect x="1870" y="380" width="460" height="120" rx="10" fill="rgba(0,200,150,0.08)" stroke="rgba(0,200,150,0.35)" stroke-width="2"/>
+          <text x="2100" y="425" text-anchor="middle" fill="#00C896" font-family="Helvetica Neue,Arial" font-size="24" font-weight="800">Process API Layer</text>
+          <text x="2100" y="455" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="19">✓ NOW ENABLED BY MDM</text>
+          <text x="2100" y="482" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="18">Canonical data models defined</text>
+
+          <!-- Experience API tier -->
+          <rect x="1870" y="550" width="460" height="90" rx="10" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="2100" y="595" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="22" font-weight="700">Experience API Layer</text>
+          <text x="2100" y="622" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="18">Deliver to UIs, agents, apps</text>
+
+          <!-- MuleSoft MQ -->
+          <rect x="1870" y="690" width="460" height="90" rx="10" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="2100" y="735" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="22" font-weight="700">MuleSoft MQ</text>
+          <text x="2100" y="762" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="18">Event queues · Rollback · Replay</text>
+
+          <!-- DataGraph -->
+          <rect x="1870" y="830" width="460" height="90" rx="10" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="2100" y="875" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="22" font-weight="700">Anypoint DataGraph</text>
+          <text x="2100" y="902" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="18">Tactical bridge · Federated query</text>
+
+          <!-- API Gateway -->
+          <rect x="1870" y="970" width="460" height="90" rx="10" fill="rgba(139,92,246,0.08)" stroke="rgba(139,92,246,0.3)" stroke-width="1.5"/>
+          <text x="2100" y="1015" text-anchor="middle" fill="#8B5CF6" font-family="Helvetica Neue,Arial" font-size="22" font-weight="700">API Gateway</text>
+          <text x="2100" y="1042" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="18">Rate limiting · PII filtering · AI protection</text>
+
+          <!-- ── CONSUMERS (x~2900) ── -->
+          <rect x="2500" y="130" width="400" height="90" rx="12" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="2700" y="173" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="24" font-weight="700">D365 (Enriched)</text>
+          <text x="2700" y="200" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="19">Golden Record in CRM</text>
+
+          <rect x="2500" y="280" width="400" height="90" rx="12" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="2700" y="323" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="24" font-weight="700">Intapp (Synced)</text>
+          <text x="2700" y="350" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="19">Auto-populated onboarding</text>
+
+          <rect x="2500" y="430" width="400" height="90" rx="12" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="2700" y="473" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="24" font-weight="700">Iris Star (Synced)</text>
+          <text x="2700" y="500" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="19">Automated engagement creation</text>
+
+          <rect x="2500" y="580" width="400" height="90" rx="12" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+          <text x="2700" y="623" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="24" font-weight="700">Tax / Audit Apps</text>
+          <text x="2700" y="650" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="19">Phase 2 · 45 platforms</text>
+
+          <rect x="2500" y="730" width="400" height="120" rx="12" fill="rgba(139,92,246,0.1)" stroke="rgba(139,92,246,0.35)" stroke-width="2"/>
+          <text x="2700" y="773" text-anchor="middle" fill="#8B5CF6" font-family="Helvetica Neue,Arial" font-size="26" font-weight="800">AI Agents</text>
+          <text x="2700" y="803" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="20" font-weight="700">Investor Board Mandate</text>
+          <text x="2700" y="830" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="18">Safe · PII-filtered · No hallucinations</text>
+
+          <rect x="2500" y="910" width="400" height="90" rx="12" fill="rgba(42,159,214,0.08)" stroke="rgba(42,159,214,0.25)" stroke-width="1.5"/>
+          <text x="2700" y="953" text-anchor="middle" fill="#2A9FD6" font-family="Helvetica Neue,Arial" font-size="24" font-weight="700">Microsoft Fabric</text>
+          <text x="2700" y="980" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="19">Warehouse · Reporting</text>
+
+          <!-- ── FLOW ARROWS ── -->
+          <!-- Sources → IDMC -->
+          <line x1="562" y1="180" x2="698" y2="660" stroke="#F26322" stroke-width="3" marker-end="url(#arr-o)" opacity="0.7"/>
+          <line x1="562" y1="340" x2="698" y2="680" stroke="#F26322" stroke-width="3" marker-end="url(#arr-o)" opacity="0.7"/>
+          <line x1="562" y1="500" x2="698" y2="700" stroke="#F26322" stroke-width="3" marker-end="url(#arr-o)" opacity="0.7"/>
+          <line x1="562" y1="660" x2="698" y2="720" stroke="#2A9FD6" stroke-width="2.5" marker-end="url(#arr-o)" opacity="0.5"/>
+          <line x1="562" y1="855" x2="698" y2="740" stroke="#8B5CF6" stroke-width="2.5" stroke-dasharray="8,4" marker-end="url(#arr-o)" opacity="0.6"/>
+
+          <!-- IDMC → MuleSoft (Golden Record flow) -->
+          <line x1="1702" y1="660" x2="1818" y2="440" stroke="#F26322" stroke-width="4" marker-end="url(#arr-b)"/>
+          <text x="1754" y="535" text-anchor="middle" fill="#F26322" font-family="Helvetica Neue,Arial" font-size="22" font-weight="800" transform="rotate(-35, 1754, 535)">Golden Record</text>
+
+          <!-- MuleSoft → Consumers -->
+          <line x1="2382" y1="490" x2="2498" y2="420" stroke="#2A9FD6" stroke-width="2.5" marker-end="url(#arr-b)" opacity="0.8"/>
+          <line x1="2382" y1="540" x2="2498" y2="325" stroke="#2A9FD6" stroke-width="2.5" marker-end="url(#arr-b)" opacity="0.8"/>
+          <line x1="2382" y1="590" x2="2498" y2="625" stroke="#2A9FD6" stroke-width="2.5" marker-end="url(#arr-b)" opacity="0.8"/>
+          <line x1="2382" y1="640" x2="2498" y2="790" stroke="#8B5CF6" stroke-width="2.5" marker-end="url(#arr-b)" opacity="0.7"/>
+          <line x1="2382" y1="690" x2="2498" y2="955" stroke="#2A9FD6" stroke-width="2" marker-end="url(#arr-b)" opacity="0.5"/>
+          <line x1="2382" y1="475" x2="2498" y2="175" stroke="#2A9FD6" stroke-width="2.5" marker-end="url(#arr-b)" opacity="0.8"/>
+
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 5 — MULTI-DOMAIN MDM
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s5">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">Multidomain MDM</span>
+    </div>
+    <div class="body" style="flex:1;padding:64px 100px;">
+      <div style="display:flex;gap:48px;align-items:center;margin-bottom:48px;">
+        <div class="stitle" style="margin-bottom:0;">Master <span class="c-ora">Every Domain</span> S&W Runs On</div>
+        <div style="flex:1;"></div>
+        <span class="ph1">Phase 1</span>&nbsp;&nbsp;
+        <span class="ph2">Phase 2</span>
+      </div>
+
+      <div class="col2" style="flex:1;gap:80px;align-items:stretch;">
+        <!-- Left: Domain cards -->
+        <div style="display:flex;flex-direction:column;gap:32px;">
+
+          <div class="dom" style="border-left:4px solid var(--orange);">
+            <div class="dom-pri c-ora">🔴 High Priority &nbsp;·&nbsp; <span class="ph1">Phase 1</span></div>
+            <div class="dom-t">B2B Client / Organization Master</div>
+            <div class="dom-d">Golden Record for every corporate client, limited company, and acquired-firm account — unified across D365 CRM, Intapp, and Iris Star PMS.</div>
+          </div>
+
+          <div class="dom" style="border-left:4px solid var(--orange);">
+            <div class="dom-pri c-ora">🔴 High Priority &nbsp;·&nbsp; <span class="ph1">Phase 1</span></div>
+            <div class="dom-t">Contact / People Master</div>
+            <div class="dom-d">Individual billing contacts, corporate executives, and private tax clients — linked directly to their parent organizations with full relationship context.</div>
+          </div>
+
+          <div class="dom" style="border-left:4px solid var(--blue);">
+            <div class="dom-pri c-blu">🟡 Medium Priority &nbsp;·&nbsp; <span class="ph2">Phase 2</span></div>
+            <div class="dom-t">Engagement Master</div>
+            <div class="dom-d">Mastering below the client level — individual billable engagements (tax returns, VAT filings, audit projects) for accurate billing and downstream tracking in specialized line-of-business apps.</div>
+          </div>
+
+          <div class="dom" style="border-left:4px solid var(--blue);">
+            <div class="dom-pri c-blu">🟡 Medium Priority &nbsp;·&nbsp; <span class="ph2">Phase 2</span></div>
+            <div class="dom-t">Reference Data / Metadata Standardization</div>
+            <div class="dom-d">Harmonize global address structures, country codes, and industry lookup tables — the canonical vocabulary that feeds MuleSoft's DataWeave transformations.</div>
+          </div>
+
+        </div>
+
+        <!-- Right: Relationship hierarchy SVG -->
+        <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;">
+          <div style="font-size:30px;font-weight:800;color:var(--muted);margin-bottom:32px;text-align:center;">S&amp;W Client Relationship Hierarchy</div>
+          <svg viewBox="0 0 680 900" width="620" style="max-height:1350px;">
+            <defs>
+              <marker id="arr-h" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0 0,8 3,0 6" fill="#4A6A85"/>
+              </marker>
+            </defs>
+
+            <!-- Root: Organization -->
+            <rect x="190" y="20" width="300" height="90" rx="14" fill="rgba(242,99,34,0.15)" stroke="rgba(242,99,34,0.5)" stroke-width="2.5"/>
+            <text x="340" y="58" text-anchor="middle" fill="#F26322" font-family="Helvetica Neue,Arial" font-size="22" font-weight="900">ORGANIZATION</text>
+            <text x="340" y="84" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="18">Limited Company / Corporate Client</text>
+
+            <!-- Branch: Billing Contact -->
+            <line x1="250" y1="110" x2="160" y2="210" stroke="#4A6A85" stroke-width="2" marker-end="url(#arr-h)"/>
+            <rect x="60" y="210" width="220" height="90" rx="12" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+            <text x="170" y="252" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="19" font-weight="700">BILLING CONTACT</text>
+            <text x="170" y="278" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="16">Corporate exec, billing role</text>
+
+            <!-- Branch: Engagement under Org -->
+            <line x1="340" y1="110" x2="340" y2="210" stroke="#4A6A85" stroke-width="2" marker-end="url(#arr-h)"/>
+            <rect x="200" y="210" width="280" height="90" rx="12" fill="rgba(0,200,150,0.1)" stroke="rgba(0,200,150,0.3)" stroke-width="2"/>
+            <text x="340" y="252" text-anchor="middle" fill="#00C896" font-family="Helvetica Neue,Arial" font-size="19" font-weight="700">ENGAGEMENT</text>
+            <text x="340" y="278" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="16">Audit / Corporate Tax project</text>
+
+            <!-- Branch: Private Client -->
+            <line x1="430" y1="110" x2="540" y2="210" stroke="#4A6A85" stroke-width="2" marker-end="url(#arr-h)"/>
+            <rect x="420" y="210" width="240" height="90" rx="12" fill="#0F2540" stroke="#1C3A5A" stroke-width="2"/>
+            <text x="540" y="252" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="19" font-weight="700">PRIVATE CLIENT</text>
+            <text x="540" y="278" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="16">Executive's personal tax</text>
+
+            <!-- Sub-engagements under Engagement -->
+            <line x1="290" y1="300" x2="200" y2="400" stroke="#4A6A85" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-h)"/>
+            <line x1="340" y1="300" x2="340" y2="400" stroke="#4A6A85" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-h)"/>
+            <line x1="390" y1="300" x2="480" y2="400" stroke="#4A6A85" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-h)"/>
+
+            <rect x="110" y="400" width="180" height="76" rx="10" fill="#0A1B2E" stroke="#1C3A5A" stroke-width="1.5"/>
+            <text x="200" y="436" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="16" font-weight="700">Audit Job</text>
+            <text x="200" y="458" text-anchor="middle" fill="#4A6A85" font-family="Helvetica Neue,Arial" font-size="14">Billable engagement</text>
+
+            <rect x="255" y="400" width="170" height="76" rx="10" fill="#0A1B2E" stroke="#1C3A5A" stroke-width="1.5"/>
+            <text x="340" y="436" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="16" font-weight="700">Corp Tax Return</text>
+            <text x="340" y="458" text-anchor="middle" fill="#4A6A85" font-family="Helvetica Neue,Arial" font-size="14">Annual filing</text>
+
+            <rect x="395" y="400" width="170" height="76" rx="10" fill="#0A1B2E" stroke="#1C3A5A" stroke-width="1.5"/>
+            <text x="480" y="436" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="16" font-weight="700">VAT / Indirect Tax</text>
+            <text x="480" y="458" text-anchor="middle" fill="#4A6A85" font-family="Helvetica Neue,Arial" font-size="14">Quarterly</text>
+
+            <!-- Private Client sub-engagements -->
+            <line x1="540" y1="300" x2="540" y2="400" stroke="#4A6A85" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-h)"/>
+            <rect x="448" y="400" width="184" height="76" rx="10" fill="rgba(139,92,246,0.08)" stroke="rgba(139,92,246,0.25)" stroke-width="1.5"/>
+            <text x="540" y="436" text-anchor="middle" fill="#8B5CF6" font-family="Helvetica Neue,Arial" font-size="16" font-weight="700">Private Tax Return</text>
+            <text x="540" y="458" text-anchor="middle" fill="#4A6A85" font-family="Helvetica Neue,Arial" font-size="14">Personal income tax</text>
+
+            <!-- MDM Golden Record note -->
+            <rect x="120" y="570" width="440" height="100" rx="14" fill="rgba(242,99,34,0.09)" stroke="rgba(242,99,34,0.35)" stroke-width="2"/>
+            <text x="340" y="614" text-anchor="middle" fill="#F26322" font-family="Helvetica Neue,Arial" font-size="22" font-weight="900">MDM Golden Record</text>
+            <text x="340" y="645" text-anchor="middle" fill="white" font-family="Helvetica Neue,Arial" font-size="18">Single source of truth · Survives all M&amp;A activity</text>
+
+            <!-- Lines connecting to Golden Record -->
+            <line x1="170" y1="300" x2="280" y2="568" stroke="#F26322" stroke-width="1.5" stroke-dasharray="6,4" opacity="0.5"/>
+            <line x1="340" y1="300" x2="340" y2="568" stroke="#F26322" stroke-width="1.5" stroke-dasharray="6,4" opacity="0.5"/>
+            <line x1="540" y1="300" x2="400" y2="568" stroke="#F26322" stroke-width="1.5" stroke-dasharray="6,4" opacity="0.5"/>
+
+            <!-- Source system note at bottom -->
+            <text x="340" y="730" text-anchor="middle" fill="#4A6A85" font-family="Helvetica Neue,Arial" font-size="18">Golden Record propagated to →</text>
+
+            <rect x="60" y="750" width="170" height="56" rx="8" fill="#0A1B2E" stroke="#1C3A5A" stroke-width="1.5"/>
+            <text x="145" y="784" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="18" font-weight="600">D365 CRM</text>
+
+            <rect x="255" y="750" width="170" height="56" rx="8" fill="#0A1B2E" stroke="#1C3A5A" stroke-width="1.5"/>
+            <text x="340" y="784" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="18" font-weight="600">Intapp</text>
+
+            <rect x="450" y="750" width="170" height="56" rx="8" fill="#0A1B2E" stroke="#1C3A5A" stroke-width="1.5"/>
+            <text x="535" y="784" text-anchor="middle" fill="#8BA5BF" font-family="Helvetica Neue,Arial" font-size="18" font-weight="600">Iris Star</text>
+
+            <line x1="340" y1="670" x2="145" y2="748" stroke="#F26322" stroke-width="1.5" opacity="0.4" marker-end="url(#arr-o)"/>
+            <line x1="340" y1="670" x2="340" y2="748" stroke="#F26322" stroke-width="1.5" opacity="0.4" marker-end="url(#arr-o)"/>
+            <line x1="340" y1="670" x2="535" y2="748" stroke="#F26322" stroke-width="1.5" opacity="0.4" marker-end="url(#arr-o)"/>
+
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 6 — KEY CAPABILITIES
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s6">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">Key Capabilities</span>
+    </div>
+    <div class="body" style="flex:1;padding:64px 100px;">
+      <div class="stitle" style="margin-bottom:8px;">Four Capabilities Built for <span class="c-ora">S&amp;W's Exact Problem</span></div>
+      <div class="ssub" style="margin-bottom:60px;">Hover to explore each capability</div>
+      <div class="col4" style="flex:1;align-items:stretch;">
+
+        <div class="cap">
+          <span class="cap-ico">🔍</span>
+          <div class="cap-t">Search-Before-Create</div>
+          <div class="cap-d">Embedded directly into Dynamics 365. As a user types a client name, MDM queries the Golden Record hub in real time — surfacing potential matches across all historical records and M&amp;A-acquired databases before a new record is created.</div>
+          <div class="cap-ex">"Tony Smith" → MDM flags: "Anthony Smith" exists in 3 systems. Same person?"</div>
+        </div>
+
+        <div class="cap">
+          <span class="cap-ico">🔄</span>
+          <div class="cap-t">Automated Deduplication</div>
+          <div class="cap-d">Ingest, profile, standardize, and reconcile records from every M&amp;A acquisition automatically. Deterministic, probabilistic, and fuzzy matching resolves conflicts without manual review — turning each new acquisition from a data nightmare into a clean onboarding.</div>
+          <div class="cap-ex">7+ apps per acquisition → deduplicated and mastered automatically</div>
+        </div>
+
+        <div class="cap">
+          <span class="cap-ico">📍</span>
+          <div class="cap-t">Address Doctor</div>
+          <div class="cap-d">Address Verification Enterprise cleanses and validates global postal addresses on the fly — resolving free-text address lines against structured country lookups. Also includes automated phone carrier verification and email address validation.</div>
+          <div class="cap-ex">Free-text "123 High St London" → validated, structured, ISO-standardized</div>
+        </div>
+
+        <div class="cap">
+          <span class="cap-ico">🕸</span>
+          <div class="cap-t">B2B Relationship Mapping</div>
+          <div class="cap-d">Natively maps and visualizes complex multi-entity relationships within a single unified data model — organizations, subsidiaries, billing contacts, executives, and the private tax clients linked to those executives. The relationship web S&amp;W manages today, finally visible in one place.</div>
+          <div class="cap-ex">Org → Limited Co → Exec (billing) + same Exec → Private Tax client</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 7 — M&A ONBOARDING ENGINE + ROADMAP
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s7">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">M&amp;A Engine + Roadmap</span>
+    </div>
+    <div class="body" style="flex:1;padding:64px 100px;">
+      <div class="stitle" style="margin-bottom:48px;">From <span class="c-red">Chaos</span> to a <span class="c-grn">Repeatable Onboarding Engine</span></div>
+
+      <!-- Before / After -->
+      <div class="col2" style="margin-bottom:60px;gap:60px;">
+        <div style="background:rgba(232,64,74,0.07);border:1px solid rgba(232,64,74,0.25);border-radius:20px;padding:48px;">
+          <div style="font-size:32px;font-weight:800;color:var(--red);margin-bottom:32px;">TODAY: Every Acquisition is a Crisis</div>
+          <div class="pain-row"><div class="dot"></div><p>New firm acquired → 7+ disconnected apps appear in the estate</p></div>
+          <div class="pain-row"><div class="dot"></div><p>No standardized onboarding process → manual data entry sprint</p></div>
+          <div class="pain-row"><div class="dot"></div><p>Duplicate records flood D365, Intapp, and Iris Star</p></div>
+          <div class="pain-row"><div class="dot"></div><p>Data Services team manually links IDs in Fabric tables — no survivorship rules</p></div>
+          <div class="pain-row" style="margin-bottom:0;"><div class="dot"></div><p>45 platforms in backlog today, more acquisitions coming</p></div>
+        </div>
+
+        <div style="background:rgba(0,200,150,0.07);border:1px solid rgba(0,200,150,0.25);border-radius:20px;padding:48px;">
+          <div style="font-size:32px;font-weight:800;color:var(--green);margin-bottom:32px;">WITH MDM: A Repeatable Engine</div>
+          <div class="win-row"><div class="dot"></div><p>New firm acquired → MDM ingests and deduplicates all source data automatically</p></div>
+          <div class="win-row"><div class="dot"></div><p>Canonical data model pre-defined → MuleSoft Process APIs absorb new data immediately</p></div>
+          <div class="win-row"><div class="dot"></div><p>Survivorship rules applied → conflicting records resolved, Golden Record updated</p></div>
+          <div class="win-row"><div class="dot"></div><p>Search-Before-Create prevents new duplicates from entering D365</p></div>
+          <div class="win-row" style="margin-bottom:0;"><div class="dot"></div><p>Each acquisition follows the same playbook — scales to 40+ platforms without re-engineering</p></div>
+        </div>
+      </div>
+
+      <!-- Phase Roadmap -->
+      <div style="display:flex;align-items:stretch;gap:0;">
+        <div style="background:rgba(242,99,34,0.08);border:1px solid rgba(242,99,34,0.3);border-radius:20px 0 0 20px;flex:1;padding:44px;">
+          <span class="ph1">Phase 1 · Current Year</span>
+          <div style="font-size:36px;font-weight:800;margin:20px 0 16px;">Enterprise Core</div>
+          <div style="font-size:26px;color:var(--muted);line-height:1.6;">D365 CRM · Intapp KYC · Iris Star PMS<br>Client/Org Master + Contact/People Master<br>Search-Before-Create + Address Doctor</div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;width:80px;background:var(--panel);color:var(--dim);font-size:44px;">›</div>
+        <div style="background:rgba(42,159,214,0.08);border:1px solid rgba(42,159,214,0.3);flex:1;padding:44px;">
+          <span class="ph2">Phase 2 · Next Year</span>
+          <div style="font-size:36px;font-weight:800;margin:20px 0 16px;">Line-of-Business Expansion</div>
+          <div style="font-size:26px;color:var(--muted);line-height:1.6;">Tax · Audit · Bookkeeping · Insolvency apps<br>Engagement Master + Reference Data<br>Repeatable M&amp;A intake engine for all 45 platforms</div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;width:80px;background:var(--panel);color:var(--dim);font-size:44px;">›</div>
+        <div style="background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.3);border-radius:0 20px 20px 0;flex:1;padding:44px;">
+          <span style="background:rgba(139,92,246,.2);color:#A78BFA;border:1px solid rgba(139,92,246,.4);padding:8px 20px;border-radius:6px;font-size:22px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;">Phase 3 · Ongoing</span>
+          <div style="font-size:36px;font-weight:800;margin:20px 0 16px;">AI-Ready Enterprise</div>
+          <div style="font-size:26px;color:var(--muted);line-height:1.6;">Vendor / Supplier Master<br>AI agents on trusted, governed data<br>Investor board AI mandate fulfilled</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 8 — WHY INFORMATICA + NEXT STEPS
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s8">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;">
+        <span class="logo-sw">S&amp;W</span><span class="logo-sep"></span>
+        <span class="logo-infa">INFORMATICA</span>
+      </div>
+      <span class="hdr-tag">Why Informatica · Next Steps</span>
+    </div>
+    <div class="body" style="flex:1;padding:64px 100px;">
+      <div class="col2" style="flex:1;gap:80px;align-items:stretch;">
+        <!-- Left: Why Informatica -->
+        <div style="display:flex;flex-direction:column;gap:0;">
+          <div class="stitle" style="margin-bottom:40px;">Why <span class="c-ora">Informatica</span></div>
+
+          <div class="win-row">
+            <div class="dot"></div>
+            <p><strong>Gartner Magic Quadrant Leader</strong> — Chris Wright reviewed the Gartner MDM Magic Quadrant. Informatica is recognized as the top right leader. Chris acknowledged this directly in the discovery.</p>
+          </div>
+          <div class="win-row">
+            <div class="dot"></div>
+            <p><strong>Off-the-shelf, no custom code</strong> — S&W requires a configurable, pre-built Multidomain MDM platform with native Data Integration, DQ, and MDM. Informatica IDMC delivers all three in a single cloud platform.</p>
+          </div>
+          <div class="win-row">
+            <div class="dot"></div>
+            <p><strong>Built for MuleSoft</strong> — Informatica was acquired by Salesforce specifically to provide the data ingestion, DQ, and MDM layer that MuleSoft lacks natively. S&W's target architecture is Informatica's design intent.</p>
+          </div>
+          <div class="win-row">
+            <div class="dot"></div>
+            <p><strong>Azure Marketplace procurement</strong> — S&W can procure Informatica IDMC directly through Azure Marketplace, burning down committed Microsoft cloud spend. No new budget line required.</p>
+          </div>
+          <div class="win-row" style="margin-bottom:0;">
+            <div class="dot"></div>
+            <p><strong>Professional services flexibility</strong> — S&W can choose internal Data Services implementation to build institutional knowledge, or Informatica Professional Services co-delivery for structured guidance. Both are available.</p>
+          </div>
+        </div>
+
+        <!-- Right: Next Steps -->
+        <div style="display:flex;flex-direction:column;gap:0;">
+          <div class="stitle" style="margin-bottom:40px;">Next Steps</div>
+
+          <div class="ns-card" style="margin-bottom:28px;">
+            <div class="ns-num">1</div>
+            <div>
+              <div class="ns-t">Record Counts → ROM Estimate</div>
+              <div class="ns-d">Chris Wright &amp; Carrie Hopkins-Day to consolidate total unconsolidated record counts across D365 CRM, Intapp, and Iris Star. Jeff Bertrand will generate a ROM commercial estimate for CIO budget socialization.</div>
+            </div>
+          </div>
+
+          <div class="ns-card" style="margin-bottom:28px;">
+            <div class="ns-num">2</div>
+            <div>
+              <div class="ns-t">Implementation Model Decision</div>
+              <div class="ns-d">Chris Wright, Carrie Hopkins-Day, and Jeremy to assess internal Data Services capacity vs. Informatica Professional Services co-delivery framework.</div>
+            </div>
+          </div>
+
+          <div class="ns-card" style="margin-bottom:28px;">
+            <div class="ns-num">3</div>
+            <div>
+              <div class="ns-t">90-Minute Technical Demo</div>
+              <div class="ns-d">Live product deep-dive: Search-Before-Create · Automated Deduplication · Address Verification · B2B Relationship Mapping. Schedule after 12:00 PM BST / 6:00 AM CDT.</div>
+            </div>
+          </div>
+
+          <div class="ns-card">
+            <div class="ns-num">4</div>
+            <div>
+              <div class="ns-t">MuleSoft Architecture Review</div>
+              <div class="ns-d">Mary Grace Davis coordinating a Process-layer architecture session between S&amp;W's integration team and a MuleSoft architect — to align on canonical data model requirements and DataWeave transformation patterns.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- ── Navigation controls ── -->
+<div class="nav">
+  <button class="nav-btn" onclick="go(-1)">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" onclick="go(1)">&#8594;</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsEl = document.getElementById('dots');
+  let cur = 0;
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.onclick = () => jump(i);
+    dotsEl.appendChild(d);
+  });
+
+  function jump(n) {
+    if (n < 0 || n >= slides.length) return;
+    slides[cur].classList.remove('active');
+    slides[cur].classList.add('prev');
+    slides[n].classList.remove('prev');
+    slides[n].classList.add('active');
+    dotsEl.children[cur].classList.remove('on');
+    dotsEl.children[n].classList.add('on');
+    cur = n;
+    // Clean up prev class after transition
+    setTimeout(() => {
+      slides.forEach((s, i) => { if (i !== cur) s.classList.remove('prev'); });
+    }, 550);
+  }
+
+  function go(dir) { jump(cur + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                    { e.preventDefault(); go(-1); }
+  });
+</script>
+</body>
+</html>
