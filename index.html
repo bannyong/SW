@@ -2,240 +2,227 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>S&W × Informatica MDM</title>
   <style>
     :root {
-      --bg:     #040E1A;
-      --panel:  #081828;
-      --card:   #0C2034;
-      --border: #183450;
+      --bg:     #060F1C;
+      --panel:  #0A1B2E;
+      --card:   #0F2540;
+      --border: #1C3A5A;
       --orange: #F26322;
       --blue:   #2A9FD6;
       --green:  #00C896;
+      --red:    #E8404A;
       --gold:   #F59E0B;
       --text:   #FFFFFF;
       --muted:  #8BA5BF;
       --dim:    #4A6A85;
       color-scheme: dark;
     }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
     html, body {
-      width: 100vw; height: 100vh;
-      overflow: hidden;
+      min-height: 100vh;
       background: var(--bg);
       color: var(--text);
       font-family: 'Helvetica Neue', Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    #deck {
-      position: absolute;
-      width: 3456px; height: 1994px;
-      transform-origin: top left;
-      display: flex; flex-direction: column;
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
-    /* ── Header ── */
-    .top-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 48px 120px;
+    /* ── Top bar ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(16px, 2.5vw, 40px) clamp(24px, 4vw, 80px);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
-    .logos { display: flex; align-items: center; gap: 36px; }
-    .sw-logo {
-      font-size: 56px; font-weight: 900; letter-spacing: 4px;
-      color: var(--text);
-    }
-    .x-sep { font-size: 40px; color: var(--dim); }
-    .infa-logo {
-      font-size: 44px; font-weight: 900; color: var(--orange); letter-spacing: 1.5px;
-    }
-    .top-meta { font-size: 26px; color: var(--dim); letter-spacing: 1px; }
+    .brand { display: flex; align-items: center; gap: clamp(12px, 1.5vw, 28px); }
+    .brand-sw   { font-size: clamp(20px, 2.2vw, 36px); font-weight: 900; letter-spacing: 4px; color: var(--text); }
+    .brand-x    { font-size: clamp(16px, 1.8vw, 28px); color: var(--dim); }
+    .brand-infa { font-size: clamp(18px, 2vw, 32px); font-weight: 900; color: var(--orange); letter-spacing: 1px; }
+    .topbar-meta { font-size: clamp(11px, 1vw, 16px); color: var(--dim); text-transform: uppercase; letter-spacing: 2px; }
 
     /* ── Hero ── */
     .hero {
-      flex: 1; display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      position: relative; padding: 0 120px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(40px, 5vw, 80px) clamp(24px, 5vw, 80px);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
     }
-    .hero-glow {
+    .hero::before {
+      content: '';
       position: absolute; inset: 0;
-      background: radial-gradient(ellipse 140% 80% at 50% 50%, rgba(242,99,34,.07) 0%, transparent 65%);
+      background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(242,99,34,.07) 0%, transparent 70%);
       pointer-events: none;
     }
+    .hero-eyebrow {
+      font-size: clamp(11px, 1vw, 16px);
+      font-weight: 700; color: var(--orange);
+      letter-spacing: 4px; text-transform: uppercase;
+      margin-bottom: clamp(16px, 2vw, 32px); z-index: 1;
+    }
+    .hero-name {
+      font-size: clamp(52px, 8vw, 140px);
+      font-weight: 900; line-height: 0.95;
+      margin-bottom: clamp(20px, 2.5vw, 40px); z-index: 1;
+    }
+    .hero-name span { color: var(--orange); }
+    .hero-desc {
+      font-size: clamp(14px, 1.4vw, 22px);
+      color: var(--muted); line-height: 1.65;
+      max-width: min(760px, 90%);
+      margin-bottom: clamp(40px, 5vw, 72px); z-index: 1;
+    }
 
-    .eyebrow {
-      font-size: 30px; font-weight: 700; color: var(--orange);
-      letter-spacing: 5px; text-transform: uppercase; margin-bottom: 40px;
+    /* ── Stats row ── */
+    .stats {
+      display: flex;
+      gap: clamp(24px, 4vw, 64px);
+      margin-bottom: clamp(48px, 6vw, 88px);
       z-index: 1;
     }
+    .stat { text-align: center; }
+    .stat-n { font-size: clamp(32px, 4vw, 64px); font-weight: 900; color: var(--orange); line-height: 1; }
+    .stat-l { font-size: clamp(11px, 0.9vw, 14px); color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 1px; }
 
-    .hero-title {
-      font-size: 130px; font-weight: 900; line-height: 1.0;
-      text-align: center; margin-bottom: 32px; z-index: 1;
-    }
-    .hero-title span { color: var(--orange); }
-
-    .hero-sub {
-      font-size: 40px; color: var(--muted); text-align: center;
-      line-height: 1.5; max-width: 2400px; margin-bottom: 100px; z-index: 1;
-    }
-
-    /* ── Navigation cards ── */
+    /* ── Nav cards ── */
     .nav-cards {
-      display: flex; gap: 80px; z-index: 1; margin-bottom: 0;
+      display: flex;
+      gap: clamp(20px, 3vw, 48px);
+      z-index: 1;
+      flex-wrap: wrap;
+      justify-content: center;
     }
-
     .nav-card {
-      width: 1100px;
+      width: clamp(280px, 28vw, 480px);
       background: var(--card);
       border: 2px solid var(--border);
-      border-radius: 32px;
-      padding: 72px 80px;
-      cursor: pointer;
-      text-decoration: none;
-      color: var(--text);
-      display: flex; flex-direction: column; gap: 24px;
-      transition: all .35s ease;
+      border-radius: clamp(16px, 1.5vw, 24px);
+      padding: clamp(28px, 3vw, 52px);
+      text-decoration: none; color: var(--text);
+      display: flex; flex-direction: column; gap: clamp(12px, 1.2vw, 20px);
+      transition: all .3s ease;
       position: relative; overflow: hidden;
     }
     .nav-card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px;
-      transform: scaleX(0); transition: transform .35s ease;
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      transform: scaleX(0); transition: transform .3s ease;
     }
-    .nav-card.customer::before  { background: var(--orange); }
-    .nav-card.internal::before  { background: var(--gold); }
-    .nav-card:hover { transform: translateY(-14px); }
-    .nav-card.customer:hover { border-color: var(--orange); box-shadow: 0 32px 80px rgba(242,99,34,.16); }
-    .nav-card.internal:hover { border-color: var(--gold);   box-shadow: 0 32px 80px rgba(245,158,11,.14); }
+    .nav-card.customer::before { background: var(--orange); }
+    .nav-card.internal::before { background: var(--gold); }
+    .nav-card:hover { transform: translateY(-8px); }
+    .nav-card.customer:hover { border-color: rgba(242,99,34,.5); box-shadow: 0 20px 50px rgba(242,99,34,.12); }
+    .nav-card.internal:hover { border-color: rgba(245,158,11,.5); box-shadow: 0 20px 50px rgba(245,158,11,.10); }
     .nav-card:hover::before { transform: scaleX(1); }
 
-    .card-icon { font-size: 80px; }
+    .card-icon { font-size: clamp(28px, 3vw, 48px); }
     .card-badge {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 10px 22px; border-radius: 8px;
-      font-size: 22px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
-      align-self: flex-start;
+      display: inline-flex; align-items: center;
+      padding: 6px 14px; border-radius: 6px;
+      font-size: clamp(10px, 0.85vw, 13px); font-weight: 800;
+      letter-spacing: 2px; text-transform: uppercase; align-self: flex-start;
     }
     .badge-cust { background: rgba(242,99,34,.15); color: var(--orange); border: 1px solid rgba(242,99,34,.35); }
     .badge-int  { background: rgba(245,158,11,.15); color: var(--gold);   border: 1px solid rgba(245,158,11,.35); }
-
-    .card-title { font-size: 56px; font-weight: 900; line-height: 1.1; }
-    .card-desc  { font-size: 28px; color: var(--muted); line-height: 1.6; }
-    .card-meta  { font-size: 24px; color: var(--dim); margin-top: 8px; }
-
-    .card-arrow {
-      margin-top: auto; font-size: 36px;
-      display: flex; align-items: center; gap: 16px;
-      font-weight: 700;
+    .card-title { font-size: clamp(18px, 2vw, 32px); font-weight: 900; line-height: 1.15; }
+    .card-desc  { font-size: clamp(12px, 1.1vw, 17px); color: var(--muted); line-height: 1.6; }
+    .card-meta  { font-size: clamp(10px, 0.85vw, 13px); color: var(--dim); }
+    .card-cta {
+      margin-top: auto; font-size: clamp(12px, 1.1vw, 17px); font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
     }
-    .nav-card.customer .card-arrow { color: var(--orange); }
-    .nav-card.internal .card-arrow { color: var(--gold); }
+    .nav-card.customer .card-cta { color: var(--orange); }
+    .nav-card.internal .card-cta { color: var(--gold); }
 
     /* ── Footer ── */
     .footer {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 36px 120px;
+      flex-wrap: wrap; gap: 12px;
+      padding: clamp(16px, 2vw, 28px) clamp(24px, 4vw, 80px);
       border-top: 1px solid var(--border);
+      font-size: clamp(11px, 0.9vw, 14px); color: var(--dim);
       flex-shrink: 0;
     }
-    .footer-left  { font-size: 22px; color: var(--dim); }
-    .footer-tags  { display: flex; gap: 20px; }
-    .ftag {
-      padding: 8px 18px; border-radius: 6px; font-size: 20px; font-weight: 700;
-      border: 1px solid var(--border); color: var(--muted);
-    }
-
-    /* ── Stats strip ── */
-    .stats {
-      display: flex; gap: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-    .stat-item {
-      flex: 1; text-align: center; padding: 36px 0;
-      border-right: 1px solid var(--border);
-    }
-    .stat-item:last-child { border-right: none; }
-    .stat-n { font-size: 64px; font-weight: 900; color: var(--orange); line-height: 1; }
-    .stat-l { font-size: 22px; color: var(--muted); margin-top: 8px; }
+    .footer-tags { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ftag { padding: 5px 12px; border-radius: 5px; border: 1px solid var(--border); color: var(--muted); font-size: clamp(10px, 0.8vw, 13px); }
   </style>
 </head>
 <body>
-<div id="deck">
+<div class="page">
 
-  <!-- Top Bar -->
-  <div class="top-bar">
-    <div class="logos">
-      <span class="sw-logo">S&amp;W</span>
-      <span class="x-sep">×</span>
-      <span class="infa-logo">INFORMATICA</span>
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-sw">S&amp;W</span>
+      <span class="brand-x">×</span>
+      <span class="brand-infa">INFORMATICA</span>
     </div>
-    <span class="top-meta">Enterprise Data Foundation · MDM Discovery Presentation · July 2026</span>
+    <span class="topbar-meta">MDM Discovery · July 2026</span>
   </div>
 
-  <!-- Stats strip -->
-  <div class="stats">
-    <div class="stat-item">
-      <div class="stat-n">45</div>
-      <div class="stat-l">Platforms in integration backlog</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-n" style="color:var(--red);">100%</div>
-      <div class="stat-l">Manual client onboarding today</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-n" style="color:var(--blue);">7+</div>
-      <div class="stat-l">Disparate apps per M&amp;A acquisition</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-n" style="color:var(--green);">5</div>
-      <div class="stat-l">MDM domains to master</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-n">3</div>
-      <div class="stat-l">Phase 1 source systems</div>
-    </div>
-  </div>
-
-  <!-- Hero -->
   <div class="hero">
-    <div class="hero-glow"></div>
-    <div class="eyebrow">Smith &amp; Williamson · Informatica MDM Discovery</div>
-    <div class="hero-title">
-      Unblocking the<br><span>Enterprise Integration Layer</span>
-    </div>
-    <div class="hero-sub">
-      Multidomain MDM to resolve the MuleSoft canonical data model blocker,<br>
-      eliminate M&amp;A data chaos, and establish S&amp;W's AI-ready data foundation.
+    <div class="hero-eyebrow">Smith &amp; Williamson · Informatica MDM</div>
+    <div class="hero-name">Enterprise<br><span>Data Foundation</span></div>
+    <div class="hero-desc">
+      A collaborative exploration of how Multidomain MDM could resolve S&amp;W's canonical data model dependency,
+      streamline M&amp;A data intake, and lay the groundwork for trusted AI.
     </div>
 
-    <!-- Navigation cards -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-n">45</div>
+        <div class="stat-l">Platforms in<br>integration backlog</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n" style="color:var(--red);">100%</div>
+        <div class="stat-l">Manual client<br>onboarding today</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n" style="color:var(--blue);">7+</div>
+        <div class="stat-l">Apps per M&amp;A<br>acquisition</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n" style="color:var(--green);">5</div>
+        <div class="stat-l">MDM domains<br>in scope</div>
+      </div>
+    </div>
+
     <div class="nav-cards">
-
       <a class="nav-card customer" href="customer.html">
         <div class="card-icon">📊</div>
         <div class="card-badge badge-cust">Customer Facing</div>
         <div class="card-title">MDM Discovery<br>Presentation</div>
-        <div class="card-desc">8-slide visual presentation covering current state pain, the MDM unblocking event, Better Together architecture, Multidomain domains, key capabilities, M&amp;A onboarding engine, and next steps.</div>
+        <div class="card-desc">Visual walkthrough for the S&amp;W architecture team. Frames our hypotheses, shows current vs. future state, and invites validation throughout.</div>
         <div class="card-meta">Audience: Chris Wright · Carrie Hopkins-Day · Kevin Wood · Architecture team</div>
-        <div class="card-arrow">Open Customer Deck &#8594;</div>
+        <div class="card-cta">Open Presentation →</div>
       </a>
 
       <a class="nav-card internal" href="internal.html">
         <div class="card-icon">🔒</div>
         <div class="card-badge badge-int">Internal Only</div>
         <div class="card-title">Speaker Notes &amp;<br>Discovery Context</div>
-        <div class="card-desc">Slide-matched internal notes with verbatim discovery quotes, objection handling, demo guidance, company overview, stakeholder profiles, and commercial context for the account team.</div>
+        <div class="card-desc">Slide-matched speaker notes, verbatim discovery quotes, objection handling, company overview, and commercial context for the Informatica/SFDC team.</div>
         <div class="card-meta">Audience: Jeff Bertrand · Linda Kressin · Matt Lutostanski · Mary Grace Davis</div>
-        <div class="card-arrow" style="color:var(--gold);">Open Internal Notes &#8594;</div>
+        <div class="card-cta" style="color:var(--gold);">Open Internal Notes →</div>
       </a>
-
     </div>
   </div>
 
-  <!-- Footer -->
   <div class="footer">
-    <span class="footer-left">Prepared by Informatica &amp; Salesforce/MuleSoft Account Team · Confidential</span>
+    <span>Prepared by Informatica &amp; Salesforce/MuleSoft Account Team · Confidential</span>
     <div class="footer-tags">
       <span class="ftag">Informatica IDMC</span>
       <span class="ftag">MuleSoft Anypoint</span>
@@ -244,19 +231,6 @@
     </div>
   </div>
 
-</div><!-- /deck -->
-<script>
-  function scaleD() {
-    const s  = Math.min(window.innerWidth / 3456, window.innerHeight / 1994);
-    const ml = (window.innerWidth  - 3456 * s) / 2;
-    const mt = (window.innerHeight - 1994 * s) / 2;
-    const d  = document.getElementById('deck');
-    d.style.transform  = `scale(${s})`;
-    d.style.marginLeft = ml + 'px';
-    d.style.marginTop  = mt + 'px';
-  }
-  scaleD();
-  window.addEventListener('resize', scaleD);
-</script>
+</div>
 </body>
 </html>
