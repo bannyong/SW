@@ -22,7 +22,7 @@
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
-      width: 3456px; height: 1994px;
+      width: 100vw; height: 100vh;
       overflow: hidden;
       background: var(--bg);
       color: var(--text);
@@ -30,7 +30,7 @@
       -webkit-font-smoothing: antialiased;
       user-select: none;
     }
-    .deck { position: relative; width: 3456px; height: 1994px; overflow: hidden; }
+    .deck { position: absolute; width: 3456px; height: 1994px; overflow: hidden; transform-origin: top left; }
     .slide {
       position: absolute; inset: 0;
       width: 3456px; height: 1994px;
@@ -913,6 +913,18 @@
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); go(1); }
     if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                    { e.preventDefault(); go(-1); }
   });
+
+  function scaleD() {
+    const s  = Math.min(window.innerWidth / 3456, window.innerHeight / 1994);
+    const ml = (window.innerWidth  - 3456 * s) / 2;
+    const mt = (window.innerHeight - 1994 * s) / 2;
+    const d  = document.getElementById('deck');
+    d.style.transform  = `scale(${s})`;
+    d.style.marginLeft = ml + 'px';
+    d.style.marginTop  = mt + 'px';
+  }
+  scaleD();
+  window.addEventListener('resize', scaleD);
 </script>
 </body>
 </html>
